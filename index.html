@@ -402,13 +402,19 @@
       z-index: 3;
       text-align: right !important;
       padding-right: 10px !important;
-      min-width: 145px;
-      max-width: 165px;
+      min-width: 155px;
+      max-width: 175px;
       border-left: 2px solid var(--border) !important;
     }
     .matrix-table th.matrix-sticky-col {
       background: var(--surface-2);
       z-index: 4;
+    }
+    .matrix-row-debt td {
+      background: rgba(245, 158, 11, 0.06);
+    }
+    .matrix-row-debt td.matrix-sticky-col {
+      background: var(--surface);
     }
     .cell-btn {
       width: 32px;
@@ -460,8 +466,8 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 8px;
+      grid-template-columns: repeat(7, 1fr);
+      padding: 6px 2px 8px;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
     .nav-item {
@@ -473,17 +479,75 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 5px 2px;
-      border-radius: 12px;
+      padding: 5px 1px;
+      border-radius: 10px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .nav-item.active {
       color: var(--primary-text);
       background: var(--primary-light);
     }
-    .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-icon { font-size: 17px; line-height: 1; }
+
+    /* Dashboard & Receipts Extras */
+    .dash-bar-track {
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+      margin: 8px 0;
+    }
+    .dash-bar-seg { height: 100%; transition: width 0.3s; }
+    .dash-prog-row { margin-bottom: 10px; }
+    .dash-prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .dash-prog-bg {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dash-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s;
+    }
+    .receipt-date-divider {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary-text);
+      background: var(--primary-light);
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: inline-block;
+      margin: 8px 0;
+    }
+    .receipt-card-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow);
+    }
+    .receipt-img-preview {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      display: block;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
 
     /* Modals */
     .modal-backdrop {
@@ -580,21 +644,6 @@
     }
     .summary-row:last-child { margin-bottom: 0; font-weight: 800; padding-top: 6px; border-top: 1px dashed var(--border); }
 
-    /* Receipt Card */
-    .receipt-box {
-      background: var(--surface-2);
-      border: 2px dashed var(--primary);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
-    }
-    .receipt-header {
-      text-align: center;
-      border-bottom: 1px dashed var(--border);
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-    }
-
     /* Transaction Item */
     .tx-item {
       display: flex;
@@ -663,8 +712,56 @@
 
   <main class="container">
 
+    <!-- TAB 0: DASHBOARD -->
+    <section id="view-dashboard" class="view active">
+      <div class="balance-card" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
+            <div class="balance-amount" id="dashCompanyBalance" style="margin-bottom:4px;">0 د.ع</div>
+          </div>
+          <button class="btn-glass" onclick="openSubModal()">+ مشترك جديد</button>
+        </div>
+        <div style="font-size:12px; opacity:0.9;" id="dashTodaySummary">ملخص اليوم</div>
+      </div>
+
+      <div class="stats-grid" id="dashKpiGrid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">حالة المشتركين في البرج</h3>
+          <button class="btn btn-secondary btn-xs" onclick="switchTab('subscribers')">عرض الكل ←</button>
+        </div>
+        <div id="dashSubStatusChart"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">المؤشر المالي للشهر (شامل أرباح الديون تلقائياً)</h3>
+          <button class="btn btn-secondary btn-xs" onclick="switchTab('reports')">التقارير ←</button>
+        </div>
+        <div id="dashFinanceChart"></div>
+      </div>
+
+      <div class="card" id="dashExpiringCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">تنبيهات الانتهاء (اليوم وباجر)</h3>
+          <span class="badge badge-warn" id="dashExpiringBadge">0</span>
+        </div>
+        <div id="dashExpiringList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">آخر الوصولات الصادرة</h3>
+          <button class="btn btn-primary btn-xs" onclick="switchTab('receipts')">كل الوصولات ←</button>
+        </div>
+        <div id="dashRecentReceipts"></div>
+      </div>
+    </section>
+
     <!-- TAB 1: SUBSCRIBERS -->
-    <section id="view-subscribers" class="view active">
+    <section id="view-subscribers" class="view">
       <div class="search-row">
         <input type="search" id="searchInput" class="input" placeholder="ابحث بالاسم، يوزر PPPoE، أو الهاتف..." oninput="renderSubscribers()" />
         <button class="btn btn-primary" onclick="openSubModal()" style="white-space:nowrap;">+ مشترك</button>
@@ -674,7 +771,41 @@
       <div id="subscribersList"></div>
     </section>
 
-    <!-- TAB 2: 12-MONTH GRID -->
+    <!-- TAB 2: RECEIPTS ARCHIVE -->
+    <section id="view-receipts" class="view">
+      <div class="card" style="padding:12px;">
+        <div class="card-header" style="margin-bottom:8px;">
+          <h2 class="card-title">سجل وأرشيف الوصولات</h2>
+          <span class="badge badge-pkg" id="receiptsTotalBadge">0 وصل</span>
+        </div>
+
+        <div class="search-row" style="margin-bottom:8px;">
+          <input type="search" id="receiptSearchInput" class="input" placeholder="ابحث باسم المشترك، رقم الوصل REC، أو المستلم..." oninput="renderReceipts()" />
+        </div>
+
+        <div class="form-row-2" style="margin-bottom:8px;">
+          <div>
+            <input type="month" id="receiptMonthFilter" class="input" style="padding:8px 10px;" onchange="renderReceipts()" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <select id="receiptSortSelect" class="select" style="padding:8px 10px;" onchange="renderReceipts()">
+              <option value="newest">الأحدث أولاً</option>
+              <option value="oldest">الأقدم أولاً</option>
+              <option value="highest">الأعلى مبلغاً</option>
+            </select>
+            <button class="btn btn-secondary btn-sm" onclick="clearReceiptFilters()" title="عرض كل الأشهر">الكل</button>
+          </div>
+        </div>
+
+        <div class="chips" id="receiptFilterChips" style="margin-bottom:6px;"></div>
+
+        <div class="summary-box" style="margin:6px 0 0; padding:9px 12px;" id="receiptsSummaryStrip"></div>
+      </div>
+
+      <div id="receiptsArchiveList"></div>
+    </section>
+
+    <!-- TAB 3: 12-MONTH GRID -->
     <section id="view-grid" class="view">
       <div class="card">
         <div class="card-header">
@@ -685,16 +816,17 @@
           <input type="search" id="gridSearchInput" class="input" style="flex:1; min-width:180px;" placeholder="بحث سريع في الجدول..." oninput="renderGrid()" />
           <div style="display:flex; gap:6px; font-size:12px; font-weight:700;">
             <span class="badge badge-active">✓ مدفوع</span>
-            <span class="badge badge-warn">● دين</span>
+            <span class="badge badge-warn">● دين (نقص)</span>
             <span class="badge" style="background:var(--surface-2); border:1px solid var(--border);">✕ غير مفعّل</span>
           </div>
         </div>
-        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">اضغط على أي مربع شهر للتبديل السريع بين الحالات (✕ ← ✓ ← ●).</p>
+        <div class="summary-box" id="gridShortageSummary" style="margin:0 0 10px; padding:9px 12px;"></div>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">اضغط على أي مربع شهر للتبديل (✕ ← ✓ ← ●). عند اختيار <strong>● مفعّل ومديون</strong> يُسجّل نقص ودين تلقائياً على المشترك.</p>
         <div class="matrix-wrap" id="matrixContainer"></div>
       </div>
     </section>
 
-    <!-- TAB 3: FINANCE -->
+    <!-- TAB 4: FINANCE -->
     <section id="view-finance" class="view">
       <div class="balance-card">
         <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
@@ -711,7 +843,7 @@
 
       <div class="card" id="unpaidCard" style="display:none;">
         <div class="card-header">
-          <h3 class="card-title">ديون واشتراكات بانتظار التسديد (●)</h3>
+          <h3 class="card-title">ديون ونواقص بانتظار التسديد (●)</h3>
           <span class="badge badge-warn" id="unpaidCountBadge">0</span>
         </div>
         <div id="unpaidList"></div>
@@ -726,7 +858,7 @@
       </div>
     </section>
 
-    <!-- TAB 4: REPORTS -->
+    <!-- TAB 5: REPORTS -->
     <section id="view-reports" class="view">
       <div class="card">
         <div class="card-header">
@@ -759,7 +891,7 @@
       </div>
     </section>
 
-    <!-- TAB 5: SETTINGS -->
+    <!-- TAB 6: SETTINGS -->
     <section id="view-settings" class="view">
       <div class="card">
         <div class="card-header">
@@ -812,9 +944,17 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="subscribers" onclick="switchTab('subscribers')">
+    <button class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <span class="nav-icon">🏠</span>
+      <span>الرئيسية</span>
+    </button>
+    <button class="nav-item" data-tab="subscribers" onclick="switchTab('subscribers')">
       <span class="nav-icon">👥</span>
       <span>المشتركين</span>
+    </button>
+    <button class="nav-item" data-tab="receipts" onclick="switchTab('receipts')">
+      <span class="nav-icon">🧾</span>
+      <span>الوصولات</span>
     </button>
     <button class="nav-item" data-tab="grid" onclick="switchTab('grid')">
       <span class="nav-icon">📅</span>
@@ -913,10 +1053,15 @@
         </div>
       </div>
 
+      <div id="subDebtEditWrapper" class="form-group" style="display:none;">
+        <label class="form-label">إجمالي الدين المسجل على المشترك (د.ع) — يمكن زيادته فوق الاشتراك</label>
+        <input type="number" id="subDebtAmountInput" class="input" placeholder="40000" />
+      </div>
+
       <div id="newSubFinanceOption" style="margin-bottom:12px; background:var(--surface-2); padding:10px; border-radius:12px; border:1px solid var(--border); font-size:12.5px;">
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700;">
           <input type="checkbox" id="subRecordLedgerCheck" checked />
-          <span>تسجيل هذا الاشتراك في التقارير المالية (حسب تاريخ الدفع)</span>
+          <span>تسجيل هذا الاشتراك في التقارير المالية (وحساب ربحه تلقائياً)</span>
         </label>
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; color:var(--text-muted);">
           <input type="checkbox" id="subDeductCompanyCheck" />
@@ -990,9 +1135,64 @@
         </div>
       </div>
 
+      <!-- ديون فوق الاشتراك -->
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">دين إضافي فوق الاشتراك (د.ع)</label>
+          <input type="number" id="actExtraDebtInput" class="input" placeholder="0 (مثلاً 5000)" value="0" oninput="updateActivationPreview()" />
+        </div>
+        <div>
+          <label class="form-label">سبب الدين الإضافي</label>
+          <input type="text" id="actExtraDebtNote" class="input" placeholder="باقي حساب / كيبل..." oninput="updateActivationPreview()" />
+        </div>
+      </div>
+
+      <div id="actPrevDebtBox" style="display:none; margin-bottom:10px; background:var(--warning-bg); color:var(--warning); padding:9px 12px; border-radius:12px; font-size:12.5px; font-weight:700;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+          <input type="checkbox" id="actCarryPrevDebtCheck" checked onchange="updateActivationPreview()" />
+          <span id="actPrevDebtText">تدوير الدين السابق المتبقي مع الحساب الجديد</span>
+        </label>
+      </div>
+
       <div class="summary-box" id="actSummaryBox"></div>
 
       <button class="btn btn-success btn-block" onclick="confirmActivation()">✓ تأكيد التفعيل وإصدار الوصل</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Extra Debt On Top Of Subscription -->
+  <div class="modal-backdrop" id="addDebtModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="addDebtTitle">إضافة دين إضافي فوق الاشتراك</h3>
+        <button class="icon-btn" onclick="closeModal('addDebtModal')">✕</button>
+      </div>
+      <input type="hidden" id="addDebtSubId" />
+
+      <div id="addDebtCurrentInfo" class="summary-box" style="margin-top:0;"></div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">المبلغ المضاف على الدين (د.ع) *</label>
+          <input type="number" id="addDebtAmountInput" class="input" placeholder="5000" />
+        </div>
+        <div>
+          <label class="form-label">تاريخ التسجيل *</label>
+          <input type="date" id="addDebtDateInput" class="input" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">السبب (باقي حساب قديم، كيبل، فيشة، صيانة...)</label>
+        <input type="text" id="addDebtReasonInput" class="input" placeholder="مثال: باقي حساب سابق 5,000" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">كلفة مواد إن وجدت (اتركها 0 ليُحسب كامل المبلغ كربح تلقائي)</label>
+        <input type="number" id="addDebtCostInput" class="input" value="0" />
+      </div>
+
+      <button class="btn btn-warning btn-block" onclick="confirmAddExtraDebt()">+ إضافة للدين وحساب الربح تلقائياً</button>
     </div>
   </div>
 
@@ -1125,6 +1325,7 @@
     };
 
     let currentFilter = "all";
+    let currentReceiptFilter = "all";
     let db = null;
     let docRef = null;
     let isRemoteApplying = false;
@@ -1330,6 +1531,8 @@
       document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
       document.getElementById("view-" + tabId).classList.add("active");
       document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add("active");
+      if (tabId === "dashboard") renderDashboard();
+      if (tabId === "receipts") renderReceipts();
       if (tabId === "grid") renderGrid();
       if (tabId === "finance") renderFinance();
       if (tabId === "reports") renderReports();
@@ -1384,6 +1587,14 @@
       return clean.includes("@") ? clean : clean + suffix;
     }
 
+    function getSubDebt(sub) {
+      const pkg = getPackageById(sub.packageId);
+      if (sub.paymentStatus === "unpaid" || Number(sub.debtAmount || 0) > 0) {
+        return Number(sub.debtAmount !== undefined && sub.debtAmount !== null ? sub.debtAmount : pkg.price);
+      }
+      return 0;
+    }
+
     function getSubStatusInfo(sub) {
       const diff = diffDaysFromToday(sub.expiryDate);
       if (diff === null) {
@@ -1418,7 +1629,7 @@
         if (st.code === "active" || st.code === "expiring") counts.active++;
         if (st.code === "expiring") counts.expiring++;
         if (st.code === "expired") counts.expired++;
-        if (s.paymentStatus === "unpaid") counts.unpaid++;
+        if (getSubDebt(s) > 0) counts.unpaid++;
       });
 
       const filters = [
@@ -1426,7 +1637,7 @@
         { id: "active", label: `فعال (${counts.active})` },
         { id: "expiring", label: `ينتهي اليوم وباجر (${counts.expiring})` },
         { id: "expired", label: `منتهي (${counts.expired})` },
-        { id: "unpaid", label: `ديون غير مدفوعة (${counts.unpaid})` }
+        { id: "unpaid", label: `ديون ونواقص (${counts.unpaid})` }
       ];
 
       document.getElementById("filterChips").innerHTML = filters.map(f =>
@@ -1439,7 +1650,7 @@
           if (currentFilter === "active" && st.code === "expired") return false;
           if (currentFilter === "expiring" && st.code !== "expiring") return false;
           if (currentFilter === "expired" && st.code !== "expired") return false;
-          if (currentFilter === "unpaid" && s.paymentStatus !== "unpaid") return false;
+          if (currentFilter === "unpaid" && getSubDebt(s) <= 0) return false;
 
           if (!query) return true;
           const fullUser = getFullPppoe(s.pppoeUser).toLowerCase();
@@ -1472,9 +1683,11 @@
         const pkg = getPackageById(s.packageId);
         const st = getSubStatusInfo(s);
         const fullPppoe = getFullPppoe(s.pppoeUser);
-        const debtVal = Number(s.debtAmount || pkg.price);
-        const payBadge = s.paymentStatus === "unpaid"
-          ? `<span class="badge badge-warn">● دين (${fmtNum(debtVal)} د.ع)</span>`
+        const debtVal = getSubDebt(s);
+        const extraOverSub = debtVal > pkg.price ? debtVal - pkg.price : 0;
+
+        const payBadge = debtVal > 0
+          ? `<span class="badge badge-warn">● دين (${fmtNum(debtVal)} د.ع)${extraOverSub > 0 ? ` [+${fmtNum(extraOverSub)} إضافي]` : ""}</span>`
           : s.paymentStatus === "paid_card"
             ? `<span class="badge badge-info">✓ ماستركارد</span>`
             : `<span class="badge badge-active">✓ كاش</span>`;
@@ -1523,6 +1736,11 @@
     function toggleSubPayDateVisibility() {
       const st = document.getElementById("subPayStatusSelect").value;
       document.getElementById("subPayDateWrapper").style.display = st === "unpaid" ? "none" : "block";
+      document.getElementById("subDebtEditWrapper").style.display = st === "unpaid" ? "block" : "none";
+      if (st === "unpaid" && !document.getElementById("subDebtAmountInput").value) {
+        const pkg = getPackageById(document.getElementById("subPkgSelect").value);
+        document.getElementById("subDebtAmountInput").value = pkg.price;
+      }
     }
 
     function openSubModal(subId = null) {
@@ -1546,6 +1764,7 @@
         document.getElementById("subExpiryInput").value = s.expiryDate || "";
         document.getElementById("subPayStatusSelect").value = s.paymentStatus || "paid_cash";
         document.getElementById("subPayDateInput").value = s.lastPaymentDate || "";
+        document.getElementById("subDebtAmountInput").value = getSubDebt(s) || getPackageById(s.packageId).price;
         document.getElementById("subNotesInput").value = s.notes || "";
         document.getElementById("deleteSubBtn").style.display = "inline-flex";
         document.getElementById("newSubFinanceOption").style.display = "none";
@@ -1562,6 +1781,7 @@
         document.getElementById("subExpiryInput").value = addDays(today, 30);
         document.getElementById("subPayStatusSelect").value = "paid_cash";
         document.getElementById("subPayDateInput").value = today;
+        document.getElementById("subDebtAmountInput").value = appState.packages[0].price;
         document.getElementById("subNotesInput").value = "";
         document.getElementById("deleteSubBtn").style.display = "none";
         document.getElementById("newSubFinanceOption").style.display = "block";
@@ -1589,6 +1809,7 @@
       const lastPaymentDate = paymentStatus === "unpaid" ? "" : document.getElementById("subPayDateInput").value;
       const notes = document.getElementById("subNotesInput").value.trim();
       const pkg = getPackageById(packageId);
+      const enteredDebt = Number(document.getElementById("subDebtAmountInput").value || pkg.price);
 
       if (id) {
         const idx = appState.subscribers.findIndex(x => x.id === id);
@@ -1597,13 +1818,14 @@
             ...appState.subscribers[idx],
             name, phone, pppoeUser: rawUser, pppoePass, packageId,
             lastActivationDate, expiryDate, paymentStatus, lastPaymentDate,
-            debtAmount: paymentStatus === "unpaid" ? Number(appState.subscribers[idx].debtAmount || pkg.price) : 0,
+            debtAmount: paymentStatus === "unpaid" ? enteredDebt : 0,
             notes
           };
         }
         showToast("تم تحديث بيانات المشترك ✓");
       } else {
         const newSubId = "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const totalInitialDebt = paymentStatus === "unpaid" ? enteredDebt : 0;
         const newSub = {
           id: newSubId,
           name,
@@ -1615,13 +1837,17 @@
           expiryDate,
           paymentStatus,
           lastPaymentDate,
-          debtAmount: paymentStatus === "unpaid" ? Number(pkg.price) : 0,
+          debtAmount: totalInitialDebt,
           notes,
-          months: {}
+          months: {},
+          monthDebts: {}
         };
         const refMonth = (lastActivationDate || expiryDate || getLocalDateStr()).slice(0, 7);
         if (expiryDate) {
           newSub.months[refMonth] = paymentStatus === "unpaid" ? "due" : "paid";
+          if (paymentStatus === "unpaid") {
+            newSub.monthDebts[refMonth] = totalInitialDebt;
+          }
         }
         appState.subscribers.push(newSub);
 
@@ -1631,25 +1857,27 @@
           const actDate = lastActivationDate || getLocalDateStr();
           const payDate = paymentStatus === "unpaid" ? "" : (lastPaymentDate || actDate);
           const costVal = deductCompany ? Number(pkg.cost || 0) : 0;
+          const expectedRev = paymentStatus === "unpaid" ? totalInitialDebt : Number(pkg.price);
           if (deductCompany) {
             appState.companyBalance = Number(appState.companyBalance || 0) - costVal;
           }
           appState.transactions.unshift({
             id: "tx_" + Date.now(),
-            receiptNo: paymentStatus === "unpaid" ? "" : nextReceiptNumber(),
+            receiptNo: nextReceiptNumber(),
             type: "activation",
             subId: newSubId,
             subName: name,
             pkgName: pkg.name,
             revenue: paymentStatus === "unpaid" ? 0 : Number(pkg.price),
-            expectedRevenue: Number(pkg.price),
+            expectedRevenue: expectedRev,
             cost: costVal,
-            profit: (paymentStatus === "unpaid" ? 0 : Number(pkg.price)) - costVal,
+            profit: expectedRev - costVal,
             payMethod: paymentStatus,
             actDate,
             actMonth: actDate.slice(0, 7),
             payDate,
             payMonth: payDate ? payDate.slice(0, 7) : "",
+            expiryDate: expiryDate || "",
             date: actDate,
             month: actDate.slice(0, 7),
             by: getUserName()
@@ -1678,8 +1906,9 @@
       const pkg = getPackageById(s.packageId);
       const st = getSubStatusInfo(s);
       const fullPppoe = getFullPppoe(s.pppoeUser);
-      const debtVal = Number(s.debtAmount || pkg.price);
-      const lastTx = appState.transactions.find(t => t.subId === s.id && (t.type === "activation" || t.type === "debt_paid"));
+      const debtVal = getSubDebt(s);
+      const subTxs = appState.transactions.filter(t => t.subId === s.id && (t.type === "activation" || t.type === "debt_paid" || t.type === "extra_debt"));
+      const lastTx = subTxs[0];
 
       document.getElementById("detName").textContent = s.name;
       document.getElementById("detailsBody").innerHTML = `
@@ -1688,7 +1917,7 @@
           <div class="summary-row"><span>الحالة:</span><span>${st.label}</span></div>
           <div class="summary-row"><span>تاريخ التفعيل:</span><span>${s.lastActivationDate || "غير محدد"}</span></div>
           <div class="summary-row"><span>تاريخ الانتهاء:</span><span>${s.expiryDate || "غير محدد"}</span></div>
-          <div class="summary-row"><span>حالة الدفع:</span><span>${s.paymentStatus === "unpaid" ? `دين مستحق (${fmtIQD(debtVal)})` : s.paymentStatus === "paid_card" ? "مدفوع ماستركارد (✓)" : "مدفوع كاش (✓)"}</span></div>
+          <div class="summary-row"><span>حالة الدفع:</span><span>${debtVal > 0 ? `دين مستحق (${fmtIQD(debtVal)})` : s.paymentStatus === "paid_card" ? "مدفوع ماستركارد (✓)" : "مدفوع كاش (✓)"}</span></div>
           <div class="summary-row"><span>تاريخ الدفع:</span><span>${s.lastPaymentDate || "لم يُدفع بعد"}</span></div>
           ${s.phone ? `<div class="summary-row"><span>الهاتف:</span><span dir="ltr">${escapeHtml(s.phone)}</span></div>` : ""}
           ${s.notes ? `<div class="summary-row"><span>ملاحظات:</span><span>${escapeHtml(s.notes)}</span></div>` : ""}
@@ -1709,8 +1938,10 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="btn btn-primary" onclick="closeModal('detailsModal'); openActivateModal('${s.id}')">تفعيل اشتراك</button>
           <button class="btn btn-secondary" onclick="closeModal('detailsModal'); openSubModal('${s.id}')">✏️ تعديل البيانات</button>
-          ${s.paymentStatus === "unpaid" ? `<button class="btn btn-success" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSettleModal('${s.id}')">💵 تسديد الدين (${fmtIQD(debtVal)})</button>` : ""}
-          ${lastTx ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openReceiptModal('${lastTx.id}')">🧾 عرض آخر وصل قبض</button>` : ""}
+          <button class="btn btn-warning" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openAddDebtModal('${s.id}')">➕ إضافة دين فوق الاشتراك (فرق حساب / مواد)</button>
+          ${debtVal > 0 ? `<button class="btn btn-success" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSettleModal('${s.id}')">💵 تسديد الدين (${fmtIQD(debtVal)})</button>` : ""}
+          ${lastTx ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openReceiptModal('${lastTx.id}')">🖼️ عرض آخر وصل كصورة</button>` : ""}
+          ${subTxs.length > 1 ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSubscriberReceipts('${escapeAttr(s.name)}')">🧾 كل وصولات المشترك (${subTxs.length})</button>` : ""}
           ${s.phone ? `<a class="btn btn-secondary" style="grid-column:1/-1; text-decoration:none;" target="_blank" href="https://wa.me/${formatIraqWhatsApp(s.phone)}?text=${encodeURIComponent(`مرحباً ${s.name}، نود تذكيركم بموعد تجديد اشتراك الإنترنت (${pkg.name}) في برج الأمين. ينتهي بتاريخ: ${s.expiryDate || ''}`)}">💬 إرسال تذكير واتساب</a>` : ""}
         </div>
       `;
@@ -1724,7 +1955,7 @@
     }
 
     // ==========================================
-    // 6. Subscription Activation, Debt & Receipts
+    // 6. Subscription Activation, Extra Debt, Settlement & Image Receipts
     // ==========================================
     function openActivateModal(subId) {
       const s = appState.subscribers.find(x => x.id === subId);
@@ -1743,6 +1974,19 @@
 
       document.getElementById("actDateInput").value = today;
       document.getElementById("actPayDateInput").value = today;
+      document.getElementById("actExtraDebtInput").value = "0";
+      document.getElementById("actExtraDebtNote").value = "";
+
+      const prevDebt = getSubDebt(s);
+      const prevDebtBox = document.getElementById("actPrevDebtBox");
+      if (prevDebt > 0) {
+        prevDebtBox.style.display = "block";
+        document.getElementById("actCarryPrevDebtCheck").checked = true;
+        document.getElementById("actPrevDebtText").textContent = `تدوير الدين السابق المتبقي (${fmtIQD(prevDebt)}) مع الحساب الجديد`;
+      } else {
+        prevDebtBox.style.display = "none";
+        document.getElementById("actCarryPrevDebtCheck").checked = false;
+      }
 
       const diff = diffDaysFromToday(s.expiryDate);
       document.getElementById("actStartMode").value = (diff !== null && diff > 0) ? "extend" : "from_act";
@@ -1780,21 +2024,26 @@
       const payMethod = document.getElementById("actPayMethod").value;
       const actDate = document.getElementById("actDateInput").value || getLocalDateStr();
       const payDate = payMethod === "unpaid" ? "آجل (غير مدفوع)" : (document.getElementById("actPayDateInput").value || actDate);
+      const extraDebt = Math.max(0, Number(document.getElementById("actExtraDebtInput").value || 0));
+      const carryPrev = s && getSubDebt(s) > 0 && document.getElementById("actCarryPrevDebtCheck").checked ? getSubDebt(s) : 0;
 
       const baseDate = (mode === "extend" && s && s.expiryDate && diffDaysFromToday(s.expiryDate) > 0)
         ? s.expiryDate
         : actDate;
       const newExpiry = addDays(baseDate, 30);
-      const profit = pkg.price - pkg.cost;
+
+      const newDebtTotal = (payMethod === "unpaid" ? Number(pkg.price) : 0) + extraDebt + carryPrev;
+      const autoProfit = (Number(pkg.price) - Number(pkg.cost)) + extraDebt;
       const afterBalance = appState.companyBalance - pkg.cost;
 
       document.getElementById("actSummaryBox").innerHTML = `
-        <div class="summary-row"><span>تاريخ التفعيل:</span><strong>${actDate}</strong></div>
-        <div class="summary-row"><span>تاريخ انتهاء الاشتراك:</span><strong>${newExpiry}</strong></div>
-        <div class="summary-row"><span>تاريخ الدفع المعتمد بالتقرير:</span><strong>${payDate}</strong></div>
-        <div class="summary-row"><span>المبلغ للزبون:</span><span>${fmtIQD(pkg.price)} (${payMethod === "unpaid" ? "دين ●" : "مدفوع ✓"})</span></div>
+        <div class="summary-row"><span>تاريخ التفعيل ← الانتهاء:</span><strong>${actDate} ← ${newExpiry}</strong></div>
+        <div class="summary-row"><span>سعر الاشتراك:</span><span>${fmtIQD(pkg.price)} (${payMethod === "unpaid" ? "دين ●" : "مدفوع ✓"})</span></div>
+        ${extraDebt > 0 ? `<div class="summary-row"><span>دين إضافي فوق الاشتراك:</span><strong style="color:var(--warning);">+ ${fmtIQD(extraDebt)}</strong></div>` : ""}
+        ${carryPrev > 0 ? `<div class="summary-row"><span>دين سابق متبقي:</span><strong style="color:var(--warning);">+ ${fmtIQD(carryPrev)}</strong></div>` : ""}
+        ${newDebtTotal > 0 ? `<div class="summary-row"><span>إجمالي الدين الكلي بذمة المشترك:</span><strong style="color:var(--danger);">${fmtIQD(newDebtTotal)}</strong></div>` : ""}
         <div class="summary-row"><span>يُخصم من رصيد الشركة:</span><span style="color:var(--danger);">- ${fmtIQD(pkg.cost)}</span></div>
-        <div class="summary-row"><span>صافي الربح:</span><span style="color:var(--success);">+ ${fmtIQD(profit)}</span></div>
+        <div class="summary-row"><span>صافي الربح (محسوب تلقائياً):</span><strong style="color:var(--success);">+ ${fmtIQD(autoProfit)}</strong></div>
         <div class="summary-row">
           <span>رصيد الشركة بعد التفعيل:</span>
           <span style="color:${afterBalance < 0 ? "var(--danger)" : "inherit"};">${fmtIQD(afterBalance)}</span>
@@ -1813,6 +2062,9 @@
       const payMethod = document.getElementById("actPayMethod").value;
       const actDate = document.getElementById("actDateInput").value || getLocalDateStr();
       const payDate = payMethod === "unpaid" ? "" : (document.getElementById("actPayDateInput").value || actDate);
+      const extraDebt = Math.max(0, Number(document.getElementById("actExtraDebtInput").value || 0));
+      const extraNote = document.getElementById("actExtraDebtNote").value.trim();
+      const carryPrev = getSubDebt(s) > 0 && document.getElementById("actCarryPrevDebtCheck").checked ? getSubDebt(s) : 0;
 
       const baseDate = (mode === "extend" && s.expiryDate && diffDaysFromToday(s.expiryDate) > 0)
         ? s.expiryDate
@@ -1821,31 +2073,48 @@
       const actMonth = actDate.slice(0, 7);
       const payMonth = payDate ? payDate.slice(0, 7) : "";
 
+      const newDebtTotal = (payMethod === "unpaid" ? Number(pkg.price) : 0) + extraDebt + carryPrev;
+      const hasAnyDebt = newDebtTotal > 0;
+
       if (!s.months) s.months = {};
-      s.months[actMonth] = payMethod === "unpaid" ? "due" : "paid";
+      if (!s.monthDebts) s.monthDebts = {};
+      s.months[actMonth] = hasAnyDebt ? "due" : "paid";
+      if (hasAnyDebt) {
+        s.monthDebts[actMonth] = newDebtTotal;
+      } else {
+        delete s.monthDebts[actMonth];
+      }
+
       s.packageId = pkg.id;
       s.lastActivationDate = actDate;
       s.lastPaymentDate = payDate;
       s.expiryDate = newExpiry;
-      s.paymentStatus = payMethod;
-      s.debtAmount = payMethod === "unpaid" ? Number(pkg.price) : 0;
+      s.paymentStatus = hasAnyDebt ? "unpaid" : payMethod;
+      s.debtAmount = newDebtTotal;
 
       appState.companyBalance = Number(appState.companyBalance || 0) - Number(pkg.cost || 0);
 
       const txId = "tx_" + Date.now();
       const receiptNo = nextReceiptNumber();
+      const cashReceivedNow = payMethod === "unpaid" ? 0 : Number(pkg.price);
+      const expectedTotalNewCharge = Number(pkg.price) + extraDebt;
+      const autoProfit = expectedTotalNewCharge - Number(pkg.cost);
+
       appState.transactions.unshift({
         id: txId,
         receiptNo,
         type: "activation",
         subId: s.id,
         subName: s.name,
-        pkgName: pkg.name,
-        revenue: payMethod === "unpaid" ? 0 : Number(pkg.price),
-        expectedRevenue: Number(pkg.price),
+        pkgName: pkg.name + (extraDebt > 0 ? ` + إضافي ${fmtNum(extraDebt)}` : ""),
+        revenue: cashReceivedNow,
+        expectedRevenue: expectedTotalNewCharge,
+        extraDebt,
+        extraNote,
+        totalDebtAfter: newDebtTotal,
         cost: Number(pkg.cost),
-        profit: (payMethod === "unpaid" ? 0 : Number(pkg.price)) - Number(pkg.cost),
-        payMethod,
+        profit: autoProfit,
+        payMethod: hasAnyDebt && payMethod === "unpaid" ? "unpaid" : payMethod,
         actDate,
         actMonth,
         payDate,
@@ -1862,11 +2131,88 @@
       openReceiptModal(txId);
     }
 
+    function openAddDebtModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const pkg = getPackageById(s.packageId);
+      const curDebt = getSubDebt(s);
+
+      document.getElementById("addDebtSubId").value = s.id;
+      document.getElementById("addDebtTitle").textContent = `دين إضافي: ${s.name}`;
+      document.getElementById("addDebtCurrentInfo").innerHTML = `
+        <div class="summary-row"><span>قيمة اشتراكه الحالي:</span><strong>${fmtIQD(pkg.price)}</strong></div>
+        <div class="summary-row"><span>الدين المسجل حالياً:</span><strong style="color:var(--warning);">${fmtIQD(curDebt)}</strong></div>
+      `;
+      document.getElementById("addDebtAmountInput").value = "";
+      document.getElementById("addDebtDateInput").value = getLocalDateStr();
+      document.getElementById("addDebtReasonInput").value = "";
+      document.getElementById("addDebtCostInput").value = "0";
+      openModal("addDebtModal");
+    }
+
+    function confirmAddExtraDebt() {
+      const subId = document.getElementById("addDebtSubId").value;
+      const idx = appState.subscribers.findIndex(x => x.id === subId);
+      if (idx === -1) return;
+
+      const s = appState.subscribers[idx];
+      const pkg = getPackageById(s.packageId);
+      const extraAmt = Number(document.getElementById("addDebtAmountInput").value || 0);
+      const extraCost = Math.max(0, Number(document.getElementById("addDebtCostInput").value || 0));
+      const dateStr = document.getElementById("addDebtDateInput").value || getLocalDateStr();
+      const reason = document.getElementById("addDebtReasonInput").value.trim() || "دين إضافي فوق الاشتراك";
+
+      if (extraAmt <= 0) {
+        showToast("يرجى إدخال مبلغ صحيح");
+        return;
+      }
+
+      const curDebt = getSubDebt(s);
+      const newTotalDebt = curDebt + extraAmt;
+      s.paymentStatus = "unpaid";
+      s.debtAmount = newTotalDebt;
+
+      const ym = dateStr.slice(0, 7);
+      if (!s.months) s.months = {};
+      if (!s.monthDebts) s.monthDebts = {};
+      if (s.months[ym] === "paid") s.months[ym] = "due";
+      s.monthDebts[ym] = Number(s.monthDebts[ym] || 0) + extraAmt;
+
+      const txId = "tx_" + Date.now();
+      const receiptNo = nextReceiptNumber();
+      appState.transactions.unshift({
+        id: txId,
+        receiptNo,
+        type: "extra_debt",
+        subId: s.id,
+        subName: s.name,
+        pkgName: `${pkg.name} — ${reason}`,
+        revenue: 0,
+        expectedRevenue: extraAmt,
+        totalDebtAfter: newTotalDebt,
+        cost: extraCost,
+        profit: extraAmt - extraCost,
+        payMethod: "unpaid",
+        actDate: dateStr,
+        actMonth: ym,
+        payDate: "",
+        payMonth: "",
+        expiryDate: s.expiryDate || "",
+        date: dateStr,
+        month: ym,
+        by: getUserName()
+      });
+
+      closeModal("addDebtModal");
+      saveState();
+      showToast(`تمت إضافة ${fmtIQD(extraAmt)} — إجمالي الدين الآن ${fmtIQD(newTotalDebt)} ✓`);
+    }
+
     function openSettleModal(subId) {
       const s = appState.subscribers.find(x => x.id === subId);
       if (!s) return;
       const pkg = getPackageById(s.packageId);
-      const debt = Number(s.debtAmount || pkg.price);
+      const debt = getSubDebt(s) || Number(pkg.price);
 
       document.getElementById("settleSubId").value = s.id;
       document.getElementById("settleTitle").textContent = `تسديد دين: ${s.name}`;
@@ -1883,7 +2229,7 @@
 
       const s = appState.subscribers[idx];
       const pkg = getPackageById(s.packageId);
-      const currentDebt = Number(s.debtAmount || pkg.price);
+      const currentDebt = getSubDebt(s) || Number(pkg.price);
       const paidNow = Number(document.getElementById("settleAmountInput").value || 0);
       const payDate = document.getElementById("settleDateInput").value || getLocalDateStr();
       const method = document.getElementById("settleMethodSelect").value;
@@ -1903,7 +2249,10 @@
       if (remaining === 0) {
         s.paymentStatus = method;
         s.debtAmount = 0;
-        s.months[actMonth] = "paid";
+        s.monthDebts = {};
+        Object.keys(s.months).forEach(k => {
+          if (s.months[k] === "due") s.months[k] = "paid";
+        });
       } else {
         s.paymentStatus = "unpaid";
         s.debtAmount = remaining;
@@ -1921,7 +2270,7 @@
         revenue: paidNow,
         remainingDebt: remaining,
         cost: 0,
-        profit: paidNow,
+        profit: 0,
         payMethod: method,
         actDate: s.lastActivationDate || payDate,
         actMonth,
@@ -1939,13 +2288,203 @@
       openReceiptModal(txId);
     }
 
+    // Generate High-Res Receipt PNG Image
+    function buildReceiptCanvas(tx) {
+      const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
+      const amountShown = isUnpaid ? (tx.expectedRevenue || 0) : (tx.revenue || 0);
+      const recNo = tx.receiptNo || ("REC-" + String(tx.id || "").slice(-4));
+      const payMethodText = isUnpaid
+        ? "آجل / دين (غير مدفوع)"
+        : tx.payMethod === "paid_card"
+          ? "ماستركارد / إلكتروني"
+          : "نقدي (كاش)";
+
+      const opTypeLabel = tx.type === "debt_paid"
+        ? "تسديد دفعة دين"
+        : tx.type === "extra_debt"
+          ? "إضافة دين إضافي"
+          : "تفعيل / تجديد اشتراك";
+
+      const rows = [
+        { label: "اسم المشترك", value: tx.subName || "-", bold: true },
+        { label: "نوع العملية", value: opTypeLabel },
+        { label: "التفاصيل / الباقة", value: tx.pkgName || "-" },
+        { label: "المبلغ", value: fmtIQD(amountShown), highlight: isUnpaid ? "#d97706" : "#16a34a" },
+        { label: "حالة الدفع", value: payMethodText },
+        { label: "التاريخ", value: tx.actDate || tx.date || "-", ltr: true }
+      ];
+      if (tx.payDate) {
+        rows.push({ label: "تاريخ الدفع", value: tx.payDate, bold: true, ltr: true });
+      }
+      if (tx.expiryDate) {
+        rows.push({ label: "تاريخ الانتهاء", value: tx.expiryDate, ltr: true });
+      }
+      if (tx.totalDebtAfter > 0) {
+        rows.push({ label: "إجمالي الدين بذمة المشترك", value: fmtIQD(tx.totalDebtAfter), highlight: "#dc2626" });
+      } else if (tx.remainingDebt > 0) {
+        rows.push({ label: "المتبقي بذمة المشترك", value: fmtIQD(tx.remainingDebt), highlight: "#dc2626" });
+      }
+      rows.push({ label: "المستلم", value: tx.by || getUserName() });
+
+      const W = 760;
+      const rowH = 54;
+      const headerH = 195;
+      const footerH = 145;
+      const H = headerH + rows.length * rowH + footerH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+
+      const grad = ctx.createLinearGradient(0, 14, W, headerH);
+      grad.addColorStop(0, "#0f766e");
+      grad.addColorStop(1, "#115e59");
+      ctx.fillStyle = grad;
+      ctx.fillRect(14, 14, W - 28, headerH - 14);
+
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath();
+      ctx.arc(W / 2, 62, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("أ", W / 2, 64);
+
+      ctx.direction = "rtl";
+      ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+      ctx.fillText("برج إنترنت الأمين", W / 2, 114);
+
+      ctx.font = "20px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#ccfbf1";
+      ctx.fillText(isUnpaid ? "إشعار حساب / اشتراك آجل" : "وصل قبض واستلام اشتراك", W / 2, 148);
+
+      ctx.direction = "ltr";
+      ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(recNo, W / 2, 178);
+
+      let y = headerH + 14;
+      rows.forEach((r, i) => {
+        if (i % 2 === 0) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(28, y, W - 56, rowH);
+        }
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(28, y + rowH);
+        ctx.lineTo(W - 28, y + rowH);
+        ctx.stroke();
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "21px Tahoma, Arial, sans-serif";
+        ctx.fillText(r.label + ":", W - 48, y + rowH / 2);
+
+        ctx.direction = r.ltr ? "ltr" : "rtl";
+        ctx.textAlign = "left";
+        ctx.fillStyle = r.highlight || "#0f172a";
+        ctx.font = (r.bold || r.highlight) ? "bold 23px Tahoma, Arial, sans-serif" : "21px Tahoma, Arial, sans-serif";
+        ctx.fillText(String(r.value), 48, y + rowH / 2);
+
+        y += rowH;
+      });
+
+      const stampY = y + 66;
+      ctx.save();
+      ctx.translate(155, stampY);
+      ctx.rotate(-0.08);
+      ctx.strokeStyle = isUnpaid ? "rgba(217, 119, 6, 0.55)" : "rgba(15, 118, 110, 0.55)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-95, -28, 190, 56);
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isUnpaid ? "rgba(217, 119, 6, 0.85)" : "rgba(15, 118, 110, 0.85)";
+      ctx.font = "bold 17px Tahoma, Arial, sans-serif";
+      ctx.fillText(isUnpaid ? "مفعّل آجل • دين" : "برج الأمين • مدفوع ✓", 0, 0);
+      ctx.restore();
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "18px Tahoma, Arial, sans-serif";
+      ctx.fillText("شكراً لثقتكم واشتراككم معنا", W - 48, stampY - 10);
+      ctx.font = "15px Tahoma, Arial, sans-serif";
+      ctx.fillText("تم إصدار هذا الوصل إلكترونياً", W - 48, stampY + 18);
+
+      return canvas;
+    }
+
+    function shareReceiptImage(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const canvas = buildReceiptCanvas(tx);
+      const fileName = `${tx.receiptNo || "receipt"}-${(tx.subName || "amin").replace(/\s+/g, "_")}.png`;
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: "image/png" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `وصل اشتراك - ${tx.subName}`,
+              text: `وصل اشتراك ${tx.subName} - برج إنترنت الأمين`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+        downloadBlobFile(blob, fileName);
+        showToast("تم حفظ صورة الوصل — يمكنك إرسالها بالواتساب الآن ✓");
+      }, "image/png");
+    }
+
+    function downloadReceiptImage(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const canvas = buildReceiptCanvas(tx);
+      const fileName = `${tx.receiptNo || "receipt"}-${(tx.subName || "amin").replace(/\s+/g, "_")}.png`;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        downloadBlobFile(blob, fileName);
+        showToast("تم حفظ صورة الوصل في جهازك ✓");
+      }, "image/png");
+    }
+
+    function downloadBlobFile(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
     function openReceiptModal(txId) {
       const tx = appState.transactions.find(t => t.id === txId);
       if (!tx) return;
 
-      const isUnpaid = tx.payMethod === "unpaid";
+      const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
       const amountShown = isUnpaid ? tx.expectedRevenue : tx.revenue;
-      const payMethodText = tx.payMethod === "unpaid"
+      const payMethodText = isUnpaid
         ? "آجل / دين (غير مدفوع بعد)"
         : tx.payMethod === "paid_card"
           ? "ماستركارد / إلكتروني"
@@ -1958,32 +2497,29 @@
         `• الباقة: ${tx.pkgName}`,
         `• المبلغ: ${fmtIQD(amountShown)}`,
         `• حالة الدفع: ${payMethodText}`,
-        `• تاريخ التفعيل: ${tx.actDate || tx.date}`,
+        `• التاريخ: ${tx.actDate || tx.date}`,
         tx.payDate ? `• تاريخ الدفع: ${tx.payDate}` : "",
         tx.expiryDate ? `• ينتهي الاشتراك بتاريخ: ${tx.expiryDate}` : "",
+        tx.totalDebtAfter > 0 ? `• إجمالي الدين بذمة المشترك: ${fmtIQD(tx.totalDebtAfter)}` : "",
         tx.remainingDebt > 0 ? `• المتبقي بذمة المشترك: ${fmtIQD(tx.remainingDebt)}` : "",
         `• المستلم: ${tx.by || getUserName()}`
       ].filter(Boolean).join("\n");
 
+      const canvas = buildReceiptCanvas(tx);
+      const imgDataUrl = canvas.toDataURL("image/png");
+
       document.getElementById("receiptBody").innerHTML = `
-        <div class="receipt-box">
-          <div class="receipt-header">
-            <div style="font-weight:900; font-size:16px; color:var(--primary-text);">برج إنترنت الأمين</div>
-            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${isUnpaid ? "إشعار تفعيل اشتراك (آجل)" : "وصل استلام مبلغ اشتراك"}</div>
-            <div style="font-weight:800; font-size:13px; margin-top:4px;" dir="ltr">${tx.receiptNo || ""}</div>
-          </div>
-          <div class="summary-row"><span>اسم المشترك:</span><strong>${escapeHtml(tx.subName)}</strong></div>
-          <div class="summary-row"><span>الباقة:</span><span>${escapeHtml(tx.pkgName)}</span></div>
-          <div class="summary-row"><span>المبلغ:</span><strong>${fmtIQD(amountShown)}</strong></div>
-          <div class="summary-row"><span>طريقة الدفع:</span><span>${payMethodText}</span></div>
-          <div class="summary-row"><span>تاريخ التفعيل:</span><span>${tx.actDate || tx.date}</span></div>
-          ${tx.payDate ? `<div class="summary-row"><span>تاريخ الدفع:</span><strong>${tx.payDate}</strong></div>` : ""}
-          ${tx.expiryDate ? `<div class="summary-row"><span>تاريخ الانتهاء:</span><span>${tx.expiryDate}</span></div>` : ""}
-          ${tx.remainingDebt > 0 ? `<div class="summary-row"><span>المتبقي دين:</span><strong style="color:var(--danger);">${fmtIQD(tx.remainingDebt)}</strong></div>` : ""}
-          <div class="summary-row"><span>المستلم:</span><span>${escapeHtml(tx.by || "")}</span></div>
+        <img src="${imgDataUrl}" alt="صورة الوصل" class="receipt-img-preview" />
+        <div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:10px;">
+          يمكنك الضغط مطولاً على الصورة أعلاه لحفظها أو استخدام الأزرار بالأسفل:
         </div>
 
-        <button class="btn btn-success btn-block" onclick="copyText(\`${escapeAttr(whatsappText)}\`, 'الوصل')">📋 نسخ الوصل لإرساله بالواتساب</button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-success" onclick="shareReceiptImage('${tx.id}')">📤 إرسال صورة (واتساب)</button>
+          <button class="btn btn-primary" onclick="downloadReceiptImage('${tx.id}')">💾 حفظ الصورة</button>
+        </div>
+
+        <button class="btn btn-secondary btn-block btn-sm" onclick="copyText(\`${escapeAttr(whatsappText)}\`, 'نص الوصل')">📋 نسخ الوصل كنص</button>
       `;
       openModal("receiptModal");
     }
@@ -2052,7 +2588,7 @@
     }
 
     // ==========================================
-    // 7. 12-Month Grid Matrix
+    // 7. 12-Month Grid Matrix (With Shortage/Debt Calculation)
     // ==========================================
     function initGridYears() {
       const currentYear = new Date().getFullYear();
@@ -2067,6 +2603,34 @@
       const q = (document.getElementById("gridSearchInput").value || "").trim().toLowerCase();
       const subs = appState.subscribers.filter(s => !q || (s.name || "").toLowerCase().includes(q));
 
+      let dueMonthsCount = 0;
+      let totalShortageAmount = 0;
+      let debtorsCount = 0;
+
+      appState.subscribers.forEach(s => {
+        const pkg = getPackageById(s.packageId);
+        let hasDueInYear = false;
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${year}-${String(m).padStart(2, "0")}`;
+          if (s.months && s.months[ym] === "due") {
+            dueMonthsCount++;
+            hasDueInYear = true;
+          }
+        }
+        const debtVal = getSubDebt(s);
+        if (debtVal > 0 || hasDueInYear) {
+          debtorsCount++;
+          totalShortageAmount += debtVal > 0 ? debtVal : Number(pkg.price);
+        }
+      });
+
+      document.getElementById("gridShortageSummary").innerHTML = `
+        <div class="summary-row" style="margin-bottom:0; border:none; padding:0; flex-wrap:wrap;">
+          <span>أشهر مفعّلة ومديونة (${year}): <strong style="color:var(--warning);">${dueMonthsCount} شهر</strong> (${debtorsCount} مشترك)</span>
+          <span>إجمالي النقص / الديون: <strong style="color:var(--danger);">${fmtIQD(totalShortageAmount)}</strong></span>
+        </div>
+      `;
+
       const container = document.getElementById("matrixContainer");
       if (!subs.length) {
         container.innerHTML = `<div class="empty-state">لا يوجد مشتركين لعرضهم في الجدول.</div>`;
@@ -2074,7 +2638,7 @@
       }
 
       const monthNames = ["ش1", "ش2", "ش3", "ش4", "ش5", "ش6", "ش7", "ش8", "ش9", "ش10", "ش11", "ش12"];
-      let html = `<table class="matrix-table"><thead><tr><th class="matrix-sticky-col">المشترك</th>`;
+      let html = `<table class="matrix-table"><thead><tr><th class="matrix-sticky-col">المشترك والنقص</th>`;
       monthNames.forEach((m, idx) => {
         html += `<th>${m}<div style="font-size:10px; color:var(--text-muted);">${idx + 1}</div></th>`;
       });
@@ -2082,7 +2646,21 @@
 
       subs.forEach(s => {
         const pkg = getPackageById(s.packageId);
-        html += `<tr><td class="matrix-sticky-col"><div style="font-weight:800;">${escapeHtml(s.name)}</div><div style="font-size:11px; color:var(--text-muted);">${fmtNum(pkg.price)} د.ع</div></td>`;
+        const debtVal = getSubDebt(s);
+        let rowDueMonths = 0;
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${year}-${String(m).padStart(2, "0")}`;
+          if (s.months && s.months[ym] === "due") rowDueMonths++;
+        }
+        const displayShortage = debtVal > 0 ? debtVal : (rowDueMonths * Number(pkg.price));
+        const hasShortage = displayShortage > 0;
+
+        html += `<tr class="${hasShortage ? "matrix-row-debt" : ""}">
+          <td class="matrix-sticky-col">
+            <div style="font-weight:800;">${escapeHtml(s.name)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${fmtNum(pkg.price)} د.ع</div>
+            ${hasShortage ? `<div style="font-size:11px; font-weight:800; color:var(--danger); margin-top:2px;">● نقص: ${fmtNum(displayShortage)} د.ع</div>` : ""}
+          </td>`;
         for (let m = 1; m <= 12; m++) {
           const ym = `${year}-${String(m).padStart(2, "0")}`;
           const state = (s.months && s.months[ym]) || "off";
@@ -2101,76 +2679,168 @@
       const idx = appState.subscribers.findIndex(x => x.id === subId);
       if (idx === -1) return;
       const s = appState.subscribers[idx];
+      const pkg = getPackageById(s.packageId);
       if (!s.months) s.months = {};
+      if (!s.monthDebts) s.monthDebts = {};
+
       const cur = s.months[ym] || "off";
       const next = cur === "off" ? "paid" : cur === "paid" ? "due" : "off";
-      if (next === "off") delete s.months[ym];
-      else s.months[ym] = next;
+
+      if (next === "paid") {
+        s.months[ym] = "paid";
+      } else if (next === "due") {
+        s.months[ym] = "due";
+        const addedDebt = Number(pkg.price);
+        s.monthDebts[ym] = addedDebt;
+        s.debtAmount = getSubDebt(s) + addedDebt;
+        s.paymentStatus = "unpaid";
+
+        // Add automatic unpaid activation transaction if not already recorded for this grid month
+        const existsTx = appState.transactions.some(t => t.subId === s.id && t.gridYm === ym);
+        if (!existsTx) {
+          const dateStr = `${ym}-01`;
+          appState.transactions.unshift({
+            id: "tx_" + Date.now(),
+            receiptNo: nextReceiptNumber(),
+            type: "activation",
+            gridYm: ym,
+            subId: s.id,
+            subName: s.name,
+            pkgName: `${pkg.name} (جدول ${ym})`,
+            revenue: 0,
+            expectedRevenue: addedDebt,
+            cost: Number(pkg.cost),
+            profit: addedDebt - Number(pkg.cost),
+            payMethod: "unpaid",
+            actDate: dateStr,
+            actMonth: ym,
+            payDate: "",
+            payMonth: "",
+            expiryDate: s.expiryDate || "",
+            date: dateStr,
+            month: ym,
+            by: getUserName()
+          });
+        }
+      } else {
+        // Switching from "due" -> "off": remove this month's shortage
+        const prevMonthDebt = Number(s.monthDebts[ym] || pkg.price);
+        delete s.months[ym];
+        delete s.monthDebts[ym];
+        const remainingDebt = Math.max(0, getSubDebt(s) - prevMonthDebt);
+        s.debtAmount = remainingDebt;
+        if (remainingDebt === 0) {
+          s.paymentStatus = "paid_cash";
+        }
+        appState.transactions = appState.transactions.filter(t => !(t.subId === s.id && t.gridYm === ym));
+      }
 
       saveState();
-      const label = next === "paid" ? "مدفوع ✓" : next === "due" ? "مفعّل / دين ●" : "غير مفعّل ✕";
+      const label = next === "paid"
+        ? "مدفوع ✓"
+        : next === "due"
+          ? `مفعّل ومديون ● (نقص ${fmtIQD(s.debtAmount)})`
+          : "غير مفعّل ✕";
       showToast(`${s.name} (${ym}): ${label}`);
     }
 
     // ==========================================
-    // 8. Finance & Accounting Reports
+    // 8. Finance & Accounting Reports (Auto Profit on Debts)
     // ==========================================
-    function renderFinance() {
-      document.getElementById("companyBalanceDisplay").textContent = fmtIQD(appState.companyBalance);
-
-      const curMonth = getLocalDateStr().slice(0, 7);
-      let cashIn = 0, cardIn = 0, monthCost = 0, monthExpenses = 0;
+    function calcPeriodFinancials(filterFn) {
+      let cashIn = 0;
+      let cardIn = 0;
+      let totalBilledOrPaidRev = 0; // Cash + Debt sales (for automatic profit calculation)
+      let debtSalesRev = 0;
+      let totalCost = 0;
+      let totalExpenses = 0;
+      let activationsCount = 0;
 
       appState.transactions.forEach(tx => {
         if (tx.type === "activation") {
-          const aMonth = tx.actMonth || (tx.actDate || tx.date || "").slice(0, 7);
-          const pMonth = tx.payMonth || (tx.payDate || "").slice(0, 7);
-          if (aMonth === curMonth) {
-            monthCost += Number(tx.cost || 0);
+          const aDate = tx.actDate || tx.date || "";
+          const pDate = tx.payDate || (tx.payMethod !== "unpaid" ? aDate : "");
+          if (filterFn(aDate)) {
+            activationsCount++;
+            totalCost += Number(tx.cost || 0);
+            const expRev = Number(tx.expectedRevenue !== undefined ? tx.expectedRevenue : tx.revenue || 0);
+            totalBilledOrPaidRev += expRev;
+            if (tx.payMethod === "unpaid") {
+              debtSalesRev += expRev;
+            }
           }
-          if (pMonth === curMonth) {
+          if (pDate && filterFn(pDate) && Number(tx.revenue || 0) > 0) {
             if (tx.payMethod === "paid_cash") cashIn += Number(tx.revenue || 0);
             if (tx.payMethod === "paid_card") cardIn += Number(tx.revenue || 0);
           }
+        } else if (tx.type === "extra_debt") {
+          const aDate = tx.actDate || tx.date || "";
+          if (filterFn(aDate)) {
+            const expRev = Number(tx.expectedRevenue || 0);
+            totalCost += Number(tx.cost || 0);
+            totalBilledOrPaidRev += expRev;
+            debtSalesRev += expRev;
+          }
         } else if (tx.type === "debt_paid") {
-          const pMonth = tx.payMonth || (tx.payDate || tx.date || "").slice(0, 7);
-          if (pMonth === curMonth) {
+          const pDate = tx.payDate || tx.date || "";
+          if (filterFn(pDate)) {
             if (tx.payMethod === "paid_cash") cashIn += Number(tx.revenue || 0);
             if (tx.payMethod === "paid_card") cardIn += Number(tx.revenue || 0);
           }
         } else if (tx.type === "expense") {
-          const eMonth = (tx.date || tx.month || "").slice(0, 7);
-          if (eMonth === curMonth) {
-            monthExpenses += Number(tx.amount || 0);
+          const eDate = tx.date || "";
+          if (filterFn(eDate)) {
+            totalExpenses += Number(tx.amount || 0);
           }
         }
       });
 
       const totalCollected = cashIn + cardIn;
-      const netProfit = totalCollected - monthCost - monthExpenses;
+      const autoTotalProfit = totalBilledOrPaidRev - totalCost - totalExpenses;
+      const cashOnlyProfit = totalCollected - totalCost - totalExpenses;
 
-      const unpaidSubs = appState.subscribers.filter(s => s.paymentStatus === "unpaid");
-      const unpaidTotal = unpaidSubs.reduce((acc, s) => acc + Number(s.debtAmount || getPackageById(s.packageId).price || 0), 0);
+      return {
+        cashIn,
+        cardIn,
+        totalCollected,
+        totalBilledOrPaidRev,
+        debtSalesRev,
+        totalCost,
+        totalExpenses,
+        activationsCount,
+        autoTotalProfit,
+        cashOnlyProfit
+      };
+    }
+
+    function renderFinance() {
+      document.getElementById("companyBalanceDisplay").textContent = fmtIQD(appState.companyBalance);
+
+      const curMonth = getLocalDateStr().slice(0, 7);
+      const fin = calcPeriodFinancials(d => d && d.slice(0, 7) === curMonth);
+
+      const unpaidSubs = appState.subscribers.filter(s => getSubDebt(s) > 0);
+      const unpaidTotal = unpaidSubs.reduce((acc, s) => acc + getSubDebt(s), 0);
 
       document.getElementById("financeStatsGrid").innerHTML = `
         <div class="stat-box">
           <div class="stat-label">مقبوضات الصندوق (${curMonth})</div>
-          <div class="stat-value" style="color:var(--primary-text);">${fmtIQD(totalCollected)}</div>
-          <div class="stat-sub">كاش: ${fmtNum(cashIn)} | ماستر: ${fmtNum(cardIn)}</div>
+          <div class="stat-value" style="color:var(--primary-text);">${fmtIQD(fin.totalCollected)}</div>
+          <div class="stat-sub">كاش: ${fmtNum(fin.cashIn)} | ماستر: ${fmtNum(fin.cardIn)}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">صافي أرباح الشهر</div>
-          <div class="stat-value" style="color:var(--success);">${fmtIQD(netProfit)}</div>
-          <div class="stat-sub">كلفة الشركة: ${fmtNum(monthCost)}</div>
+          <div class="stat-label">صافي الأرباح (تلقائي شامل الديون)</div>
+          <div class="stat-value" style="color:var(--success);">${fmtIQD(fin.autoTotalProfit)}</div>
+          <div class="stat-sub">كلفة الشركة: ${fmtNum(fin.totalCost)} | مبيعات آجلة: ${fmtNum(fin.debtSalesRev)}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">ديون غير محصّلة (●)</div>
+          <div class="stat-label">ديون ونواقص غير محصّلة (●)</div>
           <div class="stat-value" style="color:var(--warning);">${fmtIQD(unpaidTotal)}</div>
           <div class="stat-sub">${unpaidSubs.length} مشترك</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">مصاريف إضافية</div>
-          <div class="stat-value" style="color:var(--danger);">${fmtIQD(monthExpenses)}</div>
+          <div class="stat-value" style="color:var(--danger);">${fmtIQD(fin.totalExpenses)}</div>
           <div class="stat-sub">لهذا الشهر (${curMonth})</div>
         </div>
       `;
@@ -2181,14 +2851,21 @@
         document.getElementById("unpaidCountBadge").textContent = unpaidSubs.length;
         document.getElementById("unpaidList").innerHTML = unpaidSubs.map(s => {
           const pkg = getPackageById(s.packageId);
-          const debtVal = Number(s.debtAmount || pkg.price);
+          const debtVal = getSubDebt(s);
+          const extraDiff = debtVal > pkg.price ? debtVal - pkg.price : 0;
           return `
             <div class="tx-item">
               <div>
                 <div style="font-weight:800;">${escapeHtml(s.name)}</div>
-                <div style="font-size:12px; color:var(--text-muted);">${pkg.name} — الدين: <strong>${fmtIQD(debtVal)}</strong></div>
+                <div style="font-size:12px; color:var(--text-muted);">
+                  ${pkg.name} — الدين: <strong style="color:var(--warning);">${fmtIQD(debtVal)}</strong>
+                  ${extraDiff > 0 ? `<span style="color:var(--danger);">(+${fmtNum(extraDiff)} فوق الاشتراك)</span>` : ""}
+                </div>
               </div>
-              <button class="btn btn-success btn-sm" onclick="openSettleModal('${s.id}')">💵 تسديد</button>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-warning btn-sm" onclick="openAddDebtModal('${s.id}')" title="إضافة دين إضافي">+ دين</button>
+                <button class="btn btn-success btn-sm" onclick="openSettleModal('${s.id}')">💵 تسديد</button>
+              </div>
             </div>
           `;
         }).join("");
@@ -2226,6 +2903,20 @@
             </div>
           `;
         }
+        if (tx.type === "extra_debt") {
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800; color:var(--warning);">دين إضافي: ${escapeHtml(tx.subName)}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(tx.pkgName)} • ${tx.date} • ربح تلقائي: +${fmtNum(tx.profit)}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-weight:800; color:var(--warning);">+${fmtNum(tx.expectedRevenue)}</span>
+                <button class="btn btn-secondary btn-xs" onclick="openReceiptModal('${tx.id}')">🧾</button>
+              </div>
+            </div>
+          `;
+        }
         if (tx.type === "debt_paid") {
           return `
             <div class="tx-item">
@@ -2240,17 +2931,18 @@
             </div>
           `;
         }
+        const autoP = Number(tx.expectedRevenue !== undefined ? tx.expectedRevenue : tx.revenue) - Number(tx.cost || 0);
         return `
           <div class="tx-item">
             <div>
               <div style="font-weight:800;">تفعيل: ${escapeHtml(tx.subName)}</div>
               <div style="font-size:11.5px; color:var(--text-muted);">
-                تفعيل: ${tx.actDate || tx.date} ${tx.payDate ? `| دفع: <strong>${tx.payDate}</strong>` : "| <strong>آجل/دين</strong>"} • ${escapeHtml(tx.by || "")}
+                ${tx.actDate || tx.date} ${tx.payDate ? `| مدفوع: <strong>${tx.payDate}</strong>` : "| <strong>آجل/دين</strong>"} • ربح تلقائي: <strong style="color:var(--success);">+${fmtNum(autoP)}</strong>
               </div>
             </div>
             <div style="display:flex; align-items:center; gap:6px;">
               <div style="text-align:left;">
-                <div style="font-weight:800; color:var(--success);">+${fmtNum(tx.revenue)}</div>
+                <div style="font-weight:800; color:${tx.payMethod === "unpaid" ? "var(--warning)" : "var(--success)"};">${tx.payMethod === "unpaid" ? fmtNum(tx.expectedRevenue) + " دين" : "+" + fmtNum(tx.revenue)}</div>
                 <div style="font-size:11px; color:var(--danger);">كلفة: -${fmtNum(tx.cost)}</div>
               </div>
               <button class="btn btn-secondary btn-xs" onclick="openReceiptModal('${tx.id}')">🧾</button>
@@ -2302,7 +2994,7 @@
       const mInput = document.getElementById("reportMonthInput");
       if (!mInput.value) mInput.value = getLocalDateStr().slice(0, 7);
 
-      let activationsCount = 0, cashTotal = 0, cardTotal = 0, costTotal = 0, expenseTotal = 0;
+      const fin = calcPeriodFinancials(isDateInReportPeriod);
       const pkgCounts = {};
       appState.packages.forEach(p => pkgCounts[p.name] = 0);
       const periodPayments = [];
@@ -2312,13 +3004,10 @@
           const aDate = tx.actDate || tx.date;
           const pDate = tx.payDate || (tx.payMethod !== "unpaid" ? aDate : "");
           if (isDateInReportPeriod(aDate)) {
-            activationsCount++;
-            costTotal += Number(tx.cost || 0);
-            if (pkgCounts[tx.pkgName] !== undefined) pkgCounts[tx.pkgName]++;
+            const basePkg = (tx.pkgName || "").split(" + ")[0].split(" (جدول")[0];
+            if (pkgCounts[basePkg] !== undefined) pkgCounts[basePkg]++;
           }
           if (pDate && isDateInReportPeriod(pDate) && Number(tx.revenue || 0) > 0) {
-            if (tx.payMethod === "paid_cash") cashTotal += Number(tx.revenue || 0);
-            if (tx.payMethod === "paid_card") cardTotal += Number(tx.revenue || 0);
             periodPayments.push({
               receiptNo: tx.receiptNo || "-",
               subName: tx.subName,
@@ -2333,8 +3022,6 @@
         } else if (tx.type === "debt_paid") {
           const pDate = tx.payDate || tx.date;
           if (isDateInReportPeriod(pDate)) {
-            if (tx.payMethod === "paid_cash") cashTotal += Number(tx.revenue || 0);
-            if (tx.payMethod === "paid_card") cardTotal += Number(tx.revenue || 0);
             periodPayments.push({
               receiptNo: tx.receiptNo || "-",
               subName: tx.subName + " (تسديد دين)",
@@ -2346,33 +3033,28 @@
               by: tx.by || ""
             });
           }
-        } else if (tx.type === "expense") {
-          if (isDateInReportPeriod(tx.date)) {
-            expenseTotal += Number(tx.amount || 0);
-          }
         }
       });
 
-      const totalRev = cashTotal + cardTotal;
-      const netProfit = totalRev - costTotal - expenseTotal;
-      const unpaidSubs = appState.subscribers.filter(s => s.paymentStatus === "unpaid");
-      const totalDebts = unpaidSubs.reduce((sum, s) => sum + Number(s.debtAmount || getPackageById(s.packageId).price || 0), 0);
+      const unpaidSubs = appState.subscribers.filter(s => getSubDebt(s) > 0);
+      const totalDebts = unpaidSubs.reduce((sum, s) => sum + getSubDebt(s), 0);
 
       document.getElementById("reportContent").innerHTML = `
         <div class="summary-box">
           <div class="summary-row"><span>الفترة المحاسبية:</span><strong>${getReportPeriodLabel()}</strong></div>
           <div class="summary-row"><span>إجمالي المشتركين المسجلين:</span><strong>${appState.subscribers.length} مشترك</strong></div>
-          <div class="summary-row"><span>عدد التفعيلات في الفترة:</span><strong>${activationsCount} تفعيل</strong></div>
-          <div class="summary-row"><span>المقبوضات كاش (حسب تاريخ الدفع):</span><span>${fmtIQD(cashTotal)}</span></div>
-          <div class="summary-row"><span>المقبوضات ماستركارد:</span><span>${fmtIQD(cardTotal)}</span></div>
-          <div class="summary-row"><span>إجمالي المقبوضات الفعلية:</span><strong>${fmtIQD(totalRev)}</strong></div>
-          <div class="summary-row"><span>كلفة الشركة للتفعيلات:</span><span style="color:var(--danger);">- ${fmtIQD(costTotal)}</span></div>
-          <div class="summary-row"><span>المصاريف الإضافية:</span><span style="color:var(--danger);">- ${fmtIQD(expenseTotal)}</span></div>
-          <div class="summary-row"><span>صافي الربح المحقق:</span><strong style="color:var(--success);">${fmtIQD(netProfit)}</strong></div>
+          <div class="summary-row"><span>عدد التفعيلات في الفترة:</span><strong>${fin.activationsCount} تفعيل</strong></div>
+          <div class="summary-row"><span>المقبوضات كاش (نقدي):</span><span>${fmtIQD(fin.cashIn)}</span></div>
+          <div class="summary-row"><span>المقبوضات ماستركارد:</span><span>${fmtIQD(fin.cardIn)}</span></div>
+          <div class="summary-row"><span>إجمالي المقبوضات الفعلية بالصندوق:</span><strong>${fmtIQD(fin.totalCollected)}</strong></div>
+          <div class="summary-row"><span>مبيعات وديون آجلة في الفترة:</span><strong style="color:var(--warning);">${fmtIQD(fin.debtSalesRev)}</strong></div>
+          <div class="summary-row"><span>كلفة الشركة للتفعيلات:</span><span style="color:var(--danger);">- ${fmtIQD(fin.totalCost)}</span></div>
+          <div class="summary-row"><span>المصاريف الإضافية:</span><span style="color:var(--danger);">- ${fmtIQD(fin.totalExpenses)}</span></div>
+          <div class="summary-row"><span>صافي الربح الكلي (شامل الديون تلقائياً):</span><strong style="color:var(--success);">${fmtIQD(fin.autoTotalProfit)}</strong></div>
         </div>
 
         <div class="summary-box" style="margin-top:8px;">
-          <div class="summary-row"><span>الديون المتبقية بذمة المشتركين حالياً:</span><strong style="color:var(--warning);">${fmtIQD(totalDebts)} (${unpaidSubs.length})</strong></div>
+          <div class="summary-row"><span>إجمالي الديون المتبقية بذمة المشتركين حالياً:</span><strong style="color:var(--warning);">${fmtIQD(totalDebts)} (${unpaidSubs.length})</strong></div>
           <div class="summary-row"><span>رصيد الشركة الحالي المتبقي:</span><strong>${fmtIQD(appState.companyBalance)}</strong></div>
         </div>
 
@@ -2418,39 +3100,17 @@
     }
 
     function copyReportSummary() {
-      let activations = 0, cash = 0, card = 0, cost = 0, exp = 0;
-      appState.transactions.forEach(tx => {
-        if (tx.type === "activation") {
-          const aDate = tx.actDate || tx.date;
-          const pDate = tx.payDate || (tx.payMethod !== "unpaid" ? aDate : "");
-          if (isDateInReportPeriod(aDate)) {
-            activations++;
-            cost += Number(tx.cost || 0);
-          }
-          if (pDate && isDateInReportPeriod(pDate)) {
-            if (tx.payMethod === "paid_cash") cash += Number(tx.revenue || 0);
-            if (tx.payMethod === "paid_card") card += Number(tx.revenue || 0);
-          }
-        } else if (tx.type === "debt_paid") {
-          const pDate = tx.payDate || tx.date;
-          if (isDateInReportPeriod(pDate)) {
-            if (tx.payMethod === "paid_cash") cash += Number(tx.revenue || 0);
-            if (tx.payMethod === "paid_card") card += Number(tx.revenue || 0);
-          }
-        } else if (tx.type === "expense") {
-          if (isDateInReportPeriod(tx.date)) exp += Number(tx.amount || 0);
-        }
-      });
-      const rev = cash + card;
+      const fin = calcPeriodFinancials(isDateInReportPeriod);
       const text = [
         `📊 تقرير برج إنترنت الأمين (${getReportPeriodLabel()})`,
-        `• عدد التفعيلات: ${activations}`,
-        `• مقبوضات كاش: ${fmtIQD(cash)}`,
-        `• مقبوضات ماستركارد: ${fmtIQD(card)}`,
-        `• إجمالي المقبوضات: ${fmtIQD(rev)}`,
-        `• كلفة الشركة: ${fmtIQD(cost)}`,
-        `• المصاريف الإضافية: ${fmtIQD(exp)}`,
-        `• صافي الربح: ${fmtIQD(rev - cost - exp)}`,
+        `• عدد التفعيلات: ${fin.activationsCount}`,
+        `• مقبوضات كاش: ${fmtIQD(fin.cashIn)}`,
+        `• مقبوضات ماستركارد: ${fmtIQD(fin.cardIn)}`,
+        `• إجمالي المقبوضات الفعلية: ${fmtIQD(fin.totalCollected)}`,
+        `• مبيعات وديون آجلة: ${fmtIQD(fin.debtSalesRev)}`,
+        `• كلفة الشركة: ${fmtIQD(fin.totalCost)}`,
+        `• المصاريف الإضافية: ${fmtIQD(fin.totalExpenses)}`,
+        `• صافي الربح (شامل الديون تلقائياً): ${fmtIQD(fin.autoTotalProfit)}`,
         `• رصيد الشركة الحالي: ${fmtIQD(appState.companyBalance)}`
       ].join("\n");
       copyText(text, "ملخص التقرير");
@@ -2549,6 +3209,289 @@
       reader.readAsText(file);
     }
 
+    // ==========================================
+    // 10. Dashboard & Receipts Archive
+    // ==========================================
+    function renderDashboard() {
+      const todayStr = getLocalDateStr();
+      const curMonth = todayStr.slice(0, 7);
+      const subs = appState.subscribers;
+
+      document.getElementById("dashCompanyBalance").textContent = fmtIQD(appState.companyBalance);
+
+      let activeCnt = 0, expiringCnt = 0, expiredCnt = 0;
+      const expiringList = [];
+      subs.forEach(s => {
+        const st = getSubStatusInfo(s);
+        if (st.code === "expiring") {
+          expiringCnt++;
+          expiringList.push({ sub: s, info: st });
+        } else if (st.code === "active") {
+          activeCnt++;
+        } else {
+          expiredCnt++;
+        }
+      });
+
+      const monthFin = calcPeriodFinancials(d => d && d.slice(0, 7) === curMonth);
+      const todayFin = calcPeriodFinancials(d => d === todayStr);
+
+      const unpaidSubs = subs.filter(s => getSubDebt(s) > 0);
+      const totalDebts = unpaidSubs.reduce((acc, s) => acc + getSubDebt(s), 0);
+
+      document.getElementById("dashTodaySummary").textContent =
+        `اليوم (${todayStr}): ${todayFin.activationsCount} تفعيل • مقبوضات اليوم: ${fmtIQD(todayFin.totalCollected)}`;
+
+      document.getElementById("dashKpiGrid").innerHTML = `
+        <div class="stat-box" onclick="switchTab('subscribers')" style="cursor:pointer;">
+          <div class="stat-label">إجمالي المشتركين</div>
+          <div class="stat-value">${subs.length} مشترك</div>
+          <div class="stat-sub" style="color:var(--success);">فعال: ${activeCnt + expiringCnt} | منتهي: ${expiredCnt}</div>
+        </div>
+        <div class="stat-box" onclick="switchTab('finance')" style="cursor:pointer;">
+          <div class="stat-label">مقبوضات الشهر (${curMonth})</div>
+          <div class="stat-value" style="color:var(--primary-text);">${fmtIQD(monthFin.totalCollected)}</div>
+          <div class="stat-sub">كاش: ${fmtNum(monthFin.cashIn)} | ماستر: ${fmtNum(monthFin.cardIn)}</div>
+        </div>
+        <div class="stat-box" onclick="switchTab('reports')" style="cursor:pointer;">
+          <div class="stat-label">صافي الربح (تلقائي شامل الديون)</div>
+          <div class="stat-value" style="color:var(--success);">${fmtIQD(monthFin.autoTotalProfit)}</div>
+          <div class="stat-sub">كلفة: ${fmtNum(monthFin.totalCost)} | مصاريف: ${fmtNum(monthFin.totalExpenses)}</div>
+        </div>
+        <div class="stat-box" onclick="switchTab('finance')" style="cursor:pointer;">
+          <div class="stat-label">الديون والنواقص (●)</div>
+          <div class="stat-value" style="color:var(--warning);">${fmtIQD(totalDebts)}</div>
+          <div class="stat-sub">${unpaidSubs.length} مشترك بذمته دين</div>
+        </div>
+      `;
+
+      const totalS = Math.max(1, subs.length);
+      const pAct = Math.round((activeCnt / totalS) * 100);
+      const pWarn = Math.round((expiringCnt / totalS) * 100);
+      const pExp = subs.length ? Math.max(0, 100 - pAct - pWarn) : 0;
+
+      document.getElementById("dashSubStatusChart").innerHTML = `
+        <div class="dash-bar-track">
+          <div class="dash-bar-seg" style="width:${pAct}%; background:var(--success);"></div>
+          <div class="dash-bar-seg" style="width:${pWarn}%; background:var(--warning);"></div>
+          <div class="dash-bar-seg" style="width:${pExp}%; background:var(--danger);"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12px; font-weight:700;">
+          <span style="color:var(--success);">● فعال: ${activeCnt} (${pAct}%)</span>
+          <span style="color:var(--warning);">● ينتهي قريباً: ${expiringCnt} (${pWarn}%)</span>
+          <span style="color:var(--danger);">● منتهي: ${expiredCnt} (${pExp}%)</span>
+        </div>
+      `;
+
+      const maxFin = Math.max(1, monthFin.totalBilledOrPaidRev, monthFin.totalCost + monthFin.totalExpenses);
+      const revPct = Math.round((monthFin.totalBilledOrPaidRev / maxFin) * 100);
+      const costPct = Math.round((monthFin.totalCost / maxFin) * 100);
+      const expPct = Math.round((monthFin.totalExpenses / maxFin) * 100);
+      const profPct = Math.max(0, Math.round((monthFin.autoTotalProfit / maxFin) * 100));
+
+      document.getElementById("dashFinanceChart").innerHTML = `
+        <div class="dash-prog-row">
+          <div class="dash-prog-head"><span>إجمالي المبيعات (نقد + ديون)</span><span style="color:var(--primary-text);">${fmtIQD(monthFin.totalBilledOrPaidRev)}</span></div>
+          <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${revPct}%; background:var(--primary);"></div></div>
+        </div>
+        <div class="dash-prog-row">
+          <div class="dash-prog-head"><span>كلفة الشركة</span><span style="color:var(--danger);">${fmtIQD(monthFin.totalCost)}</span></div>
+          <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${costPct}%; background:var(--danger);"></div></div>
+        </div>
+        <div class="dash-prog-row">
+          <div class="dash-prog-head"><span>المصاريف الإضافية</span><span style="color:var(--warning);">${fmtIQD(monthFin.totalExpenses)}</span></div>
+          <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${expPct}%; background:var(--warning);"></div></div>
+        </div>
+        <div class="dash-prog-row" style="margin-bottom:0;">
+          <div class="dash-prog-head"><span>صافي الربح المحسوب تلقائياً</span><span style="color:var(--success);">${fmtIQD(monthFin.autoTotalProfit)}</span></div>
+          <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${profPct}%; background:var(--success);"></div></div>
+        </div>
+      `;
+
+      const expCard = document.getElementById("dashExpiringCard");
+      if (expiringList.length) {
+        expCard.style.display = "block";
+        document.getElementById("dashExpiringBadge").textContent = expiringList.length;
+        document.getElementById("dashExpiringList").innerHTML = expiringList.map(item => `
+          <div class="tx-item">
+            <div>
+              <div style="font-weight:800;">${escapeHtml(item.sub.name)}</div>
+              <div style="font-size:12px; color:var(--warning); font-weight:700;">${item.info.label} (${item.sub.expiryDate})</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openActivateModal('${item.sub.id}')">تفعيل</button>
+          </div>
+        `).join("");
+      } else {
+        expCard.style.display = "none";
+      }
+
+      const recentReceipts = appState.transactions
+        .filter(t => t.type === "activation" || t.type === "debt_paid" || t.type === "extra_debt")
+        .slice(0, 5);
+      const recContainer = document.getElementById("dashRecentReceipts");
+      if (!recentReceipts.length) {
+        recContainer.innerHTML = `<div style="font-size:12.5px; color:var(--text-muted); text-align:center; padding:12px 0;">لا توجد وصولات صادرة بعد.</div>`;
+      } else {
+        recContainer.innerHTML = recentReceipts.map(tx => {
+          const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
+          const amt = isUnpaid ? (tx.expectedRevenue || 0) : (tx.revenue || 0);
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800;">
+                  <span style="font-size:11.5px; color:var(--primary-text);" dir="ltr">${escapeHtml(tx.receiptNo || "REC")}</span> • ${escapeHtml(tx.subName)}
+                </div>
+                <div style="font-size:11.5px; color:var(--text-muted);">
+                  ${tx.payDate || tx.actDate || tx.date} • ${isUnpaid ? `آجل/دين (${fmtIQD(amt)})` : fmtIQD(amt)}
+                </div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button class="btn btn-secondary btn-xs" onclick="openReceiptModal('${tx.id}')">🖼️ عرض</button>
+                <button class="btn btn-success btn-xs" onclick="shareReceiptImage('${tx.id}')">📤</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+
+    function setReceiptFilter(f) {
+      currentReceiptFilter = f;
+      renderReceipts();
+    }
+
+    function clearReceiptFilters() {
+      document.getElementById("receiptSearchInput").value = "";
+      document.getElementById("receiptMonthFilter").value = "";
+      currentReceiptFilter = "all";
+      renderReceipts();
+    }
+
+    function openSubscriberReceipts(subName) {
+      switchTab("receipts");
+      document.getElementById("receiptMonthFilter").value = "";
+      document.getElementById("receiptSearchInput").value = subName;
+      currentReceiptFilter = "all";
+      renderReceipts();
+    }
+
+    function renderReceipts() {
+      const q = (document.getElementById("receiptSearchInput").value || "").trim().toLowerCase();
+      const monthFilter = document.getElementById("receiptMonthFilter").value || "";
+      const sortMode = document.getElementById("receiptSortSelect").value || "newest";
+
+      const allReceipts = appState.transactions.filter(t => t.type === "activation" || t.type === "debt_paid" || t.type === "extra_debt");
+
+      const filters = [
+        { id: "all", label: `الكل (${allReceipts.length})` },
+        { id: "paid_cash", label: "كاش (✓)" },
+        { id: "paid_card", label: "ماستركارد (✓)" },
+        { id: "unpaid", label: "آجل / دين (●)" },
+        { id: "debt_paid", label: "تسديد ديون" }
+      ];
+
+      document.getElementById("receiptFilterChips").innerHTML = filters.map(f =>
+        `<button class="chip ${currentReceiptFilter === f.id ? "active" : ""}" onclick="setReceiptFilter('${f.id}')">${f.label}</button>`
+      ).join("");
+
+      let filtered = allReceipts.filter(tx => {
+        if (currentReceiptFilter === "paid_cash" && tx.payMethod !== "paid_cash") return false;
+        if (currentReceiptFilter === "paid_card" && tx.payMethod !== "paid_card") return false;
+        if (currentReceiptFilter === "unpaid" && tx.payMethod !== "unpaid" && tx.type !== "extra_debt") return false;
+        if (currentReceiptFilter === "debt_paid" && tx.type !== "debt_paid") return false;
+
+        const refDate = tx.payDate || tx.actDate || tx.date || "";
+        if (monthFilter && refDate.slice(0, 7) !== monthFilter) return false;
+
+        if (!q) return true;
+        return (
+          (tx.subName || "").toLowerCase().includes(q) ||
+          (tx.receiptNo || "").toLowerCase().includes(q) ||
+          (tx.pkgName || "").toLowerCase().includes(q) ||
+          (tx.by || "").toLowerCase().includes(q)
+        );
+      });
+
+      if (sortMode === "oldest") {
+        filtered = [...filtered].reverse();
+      } else if (sortMode === "highest") {
+        filtered = [...filtered].sort((a, b) => Number(b.revenue || b.expectedRevenue || 0) - Number(a.revenue || a.expectedRevenue || 0));
+      }
+
+      const collectedSum = filtered.reduce((acc, tx) => acc + Number(tx.revenue || 0), 0);
+      const unpaidSum = filtered.filter(tx => tx.payMethod === "unpaid" || tx.type === "extra_debt").reduce((acc, tx) => acc + Number(tx.expectedRevenue || 0), 0);
+
+      document.getElementById("receiptsTotalBadge").textContent = `${filtered.length} وصل`;
+      document.getElementById("receiptsSummaryStrip").innerHTML = `
+        <div class="summary-row" style="margin-bottom:0; border:none; padding:0;">
+          <span>المقبوض الفعلي: <strong style="color:var(--success);">${fmtIQD(collectedSum)}</strong></span>
+          <span>الآجل / الديون: <strong style="color:var(--warning);">${fmtIQD(unpaidSum)}</strong></span>
+        </div>
+      `;
+
+      const listEl = document.getElementById("receiptsArchiveList");
+      if (!filtered.length) {
+        listEl.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-icon">🧾</div>
+            <div style="font-weight:800; font-size:15px; margin-bottom:4px;">لا توجد وصولات مطابقة</div>
+            <div style="font-size:12.5px;">جرّب مسح الفلتر أو اختيار شهر آخر لعرض الوصولات السابقة.</div>
+          </div>
+        `;
+        return;
+      }
+
+      let lastDateHeader = "";
+      listEl.innerHTML = filtered.map(tx => {
+        const refDate = tx.payDate || tx.actDate || tx.date || "بدون تاريخ";
+        let dateBanner = "";
+        if (sortMode !== "highest" && refDate !== lastDateHeader) {
+          lastDateHeader = refDate;
+          dateBanner = `<div class="receipt-date-divider">📅 ${refDate}</div>`;
+        }
+
+        const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
+        const amt = isUnpaid ? (tx.expectedRevenue || 0) : (tx.revenue || 0);
+        const statusBadge = isUnpaid
+          ? `<span class="badge badge-warn">● آجل / دين</span>`
+          : tx.type === "debt_paid"
+            ? `<span class="badge badge-info">✓ تسديد دين</span>`
+            : tx.payMethod === "paid_card"
+              ? `<span class="badge badge-info">✓ ماستركارد</span>`
+              : `<span class="badge badge-active">✓ مدفوع كاش</span>`;
+
+        return `
+          ${dateBanner}
+          <div class="receipt-card-item">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:6px;">
+              <div>
+                <div style="font-weight:800; font-size:15px;">${escapeHtml(tx.subName)}</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                  <strong dir="ltr" style="color:var(--primary-text);">${escapeHtml(tx.receiptNo || "REC")}</strong> • ${escapeHtml(tx.pkgName || "")}
+                </div>
+              </div>
+              <div style="text-align:left;">
+                <div style="font-weight:900; font-size:15px; color:${isUnpaid ? "var(--warning)" : "var(--success)"};">${fmtIQD(amt)}</div>
+                ${statusBadge}
+              </div>
+            </div>
+
+            <div style="font-size:12px; color:var(--text-muted); display:flex; flex-wrap:wrap; gap:6px 12px; margin-bottom:10px;">
+              <span>التاريخ: <strong>${tx.actDate || tx.date || "-"}</strong></span>
+              ${tx.payDate ? `<span>دفع: <strong>${tx.payDate}</strong></span>` : ""}
+              ${tx.expiryDate ? `<span>انتهاء: <strong>${tx.expiryDate}</strong></span>` : ""}
+              <span>المستلم: <strong>${escapeHtml(tx.by || "")}</strong></span>
+            </div>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <button class="btn btn-secondary btn-sm" onclick="openReceiptModal('${tx.id}')">🖼️ عرض الوصل كصورة</button>
+              <button class="btn btn-success btn-sm" onclick="shareReceiptImage('${tx.id}')">📤 إرسال صورة واتساب</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -2563,6 +3506,8 @@
 
     function renderAll() {
       renderSubscribers();
+      if (document.getElementById("view-dashboard").classList.contains("active")) renderDashboard();
+      if (document.getElementById("view-receipts").classList.contains("active")) renderReceipts();
       if (document.getElementById("view-grid").classList.contains("active")) renderGrid();
       if (document.getElementById("view-finance").classList.contains("active")) renderFinance();
       if (document.getElementById("view-reports").classList.contains("active")) renderReports();
@@ -2570,7 +3515,7 @@
     }
 
     // ==========================================
-    // 10. Boot App
+    // 11. Boot App
     // ==========================================
     (function init() {
       if (localStorage.getItem(THEME_KEY) === "dark") {

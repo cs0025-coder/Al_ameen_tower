@@ -726,4 +726,1867 @@
       </div>
     </section>
 
- 
+    <!-- TAB 4: REPORTS -->
+    <section id="view-reports" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">التقارير المحاسبية</h2>
+          <select id="reportPeriodMode" class="select" style="width:auto;" onchange="toggleReportMode()">
+            <option value="month">تقرير شهري</option>
+            <option value="today">تقرير اليوم</option>
+            <option value="range">فترة مخصصة (من - إلى)</option>
+          </select>
+        </div>
+
+        <div id="reportMonthBox" style="margin-bottom:10px;">
+          <label class="form-label">اختر الشهر:</label>
+          <input type="month" id="reportMonthInput" class="input" onchange="renderReports()" />
+        </div>
+
+        <div id="reportRangeBox" class="form-row-2" style="display:none;">
+          <div>
+            <label class="form-label">من تاريخ:</label>
+            <input type="date" id="reportFromDate" class="input" onchange="renderReports()" />
+          </div>
+          <div>
+            <label class="form-label">إلى تاريخ:</label>
+            <input type="date" id="reportToDate" class="input" onchange="renderReports()" />
+          </div>
+        </div>
+
+        <div id="reportContent"></div>
+        <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="copyReportSummary()">📋 نسخ ملخص التقرير للمشاركة (واتساب)</button>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">المزامنة السحابية للعائلة</h2>
+          <span class="badge badge-active" id="settingsSyncBadge">متصل تلقائياً</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin:0 0 12px; line-height:1.6;">
+          التطبيق مربوط تلقائياً بقاعدة بيانات <strong>برج الأمين (ameentower-6e0e2)</strong>. أي إضافة أو تفعيل أو وصل قبض يظهر فوراً في موبايلات العائلة.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="manualSync()">🔄 مزامنة وتحديث الآن</button>
+          <button class="btn btn-secondary btn-sm" onclick="openUserModal()">👤 تغيير اسمي (<span id="settingsUserName"></span>)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">الباقات والأسعار وكلفة الشركة (د.ع)</h3>
+          <button class="btn btn-secondary btn-xs" onclick="addPackageRow()">+ باقة جديدة</button>
+        </div>
+        <div id="packagesSettingsList"></div>
+        <button class="btn btn-primary btn-sm btn-block" style="margin-top:8px;" onclick="savePackageSettings()">حفظ تعديلات الباقات</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">لاحقة PPPoE الثابتة</h3>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="suffixInput" class="input" style="direction:ltr; text-align:left;" />
+          <button class="btn btn-primary btn-sm" onclick="saveSuffixSetting()">حفظ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">النسخ الاحتياطي والاستعادة</h3>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportBackup()">⬇️ تصدير نسخة (JSON)</button>
+          <label class="btn btn-secondary btn-sm" style="margin:0;">
+            ⬆️ استيراد نسخة
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="subscribers" onclick="switchTab('subscribers')">
+      <span class="nav-icon">👥</span>
+      <span>المشتركين</span>
+    </button>
+    <button class="nav-item" data-tab="grid" onclick="switchTab('grid')">
+      <span class="nav-icon">📅</span>
+      <span>الـ 12 شهر</span>
+    </button>
+    <button class="nav-item" data-tab="finance" onclick="switchTab('finance')">
+      <span class="nav-icon">💳</span>
+      <span>المالية</span>
+    </button>
+    <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+      <span class="nav-icon">📊</span>
+      <span>التقارير</span>
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span>الإعدادات</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: User Identification -->
+  <div class="modal-backdrop" id="userModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>مرحباً بك في نظام برج الأمين</h3>
+      </div>
+      <p style="font-size:13.5px; color:var(--text-muted); margin-top:0;">
+        اكتب اسمك ليظهر بجانب التفعيلات والوصولات والحركات المالية التي تسجلها من هذا الموبايل:
+      </p>
+      <div class="form-group">
+        <input type="text" id="userNameInput" class="input" placeholder="مثال: سجاد، منتظر، علي..." />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveUserName()">حفظ والمتابعة</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Subscriber -->
+  <div class="modal-backdrop" id="subModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="subModalTitle">إضافة مشترك جديد</h3>
+        <button class="icon-btn" onclick="closeModal('subModal')">✕</button>
+      </div>
+      <input type="hidden" id="subIdInput" />
+
+      <div class="form-group">
+        <label class="form-label">اسم المشترك الكامل *</label>
+        <input type="text" id="subNameInput" class="input" placeholder="مثال: علي حسين علوان" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">رقم الهاتف (اختياري)</label>
+        <input type="tel" id="subPhoneInput" class="input" placeholder="07700000000" style="direction:ltr; text-align:left;" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">اسم مستخدم PPPoE (يُضاف له اللاحقة تلقائياً)</label>
+        <div class="input-group">
+          <input type="text" id="subPppoeUserInput" placeholder="ali.h" />
+          <span class="input-suffix" id="pppoeSuffixPreview">@fkz81</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">كلمة مرور PPPoE</label>
+        <input type="text" id="subPppoePassInput" class="input" placeholder="123456" style="direction:ltr; text-align:left;" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">الباقة الافتراضية</label>
+        <select id="subPkgSelect" class="select"></select>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">تاريخ التفعيل</label>
+          <input type="date" id="subActDateInput" class="input" onchange="onSubActDateChange()" />
+        </div>
+        <div>
+          <label class="form-label">تاريخ انتهاء الاشتراك</label>
+          <input type="date" id="subExpiryInput" class="input" />
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">حالة الدفع</label>
+          <select id="subPayStatusSelect" class="select" onchange="toggleSubPayDateVisibility()">
+            <option value="paid_cash">مدفوع (كاش)</option>
+            <option value="paid_card">مدفوع (ماستركارد)</option>
+            <option value="unpaid">غير مدفوع / دين (●)</option>
+          </select>
+        </div>
+        <div id="subPayDateWrapper">
+          <label class="form-label">تاريخ الدفع</label>
+          <input type="date" id="subPayDateInput" class="input" />
+        </div>
+      </div>
+
+      <div id="newSubFinanceOption" style="margin-bottom:12px; background:var(--surface-2); padding:10px; border-radius:12px; border:1px solid var(--border); font-size:12.5px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700;">
+          <input type="checkbox" id="subRecordLedgerCheck" checked />
+          <span>تسجيل هذا الاشتراك في التقارير المالية (حسب تاريخ الدفع)</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; color:var(--text-muted);">
+          <input type="checkbox" id="subDeductCompanyCheck" />
+          <span>خصم كلفة الباقة من رصيد الشركة الحالي أيضاً</span>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">ملاحظات (نوع النانو، العنوان، IP...)</label>
+        <input type="text" id="subNotesInput" class="input" placeholder="مثال: نانو ستيشن M5 - قرب الجامع" />
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="saveSubscriber()">حفظ البيانات</button>
+        <button class="btn btn-danger" id="deleteSubBtn" style="display:none;" onclick="deleteSubscriber()">حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Subscriber Details & Quick Copy -->
+  <div class="modal-backdrop" id="detailsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="detName">تفاصيل المشترك</h3>
+        <button class="icon-btn" onclick="closeModal('detailsModal')">✕</button>
+      </div>
+      <div id="detailsBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Activate / Renew Subscription -->
+  <div class="modal-backdrop" id="activateModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="actTitle">تفعيل اشتراك</h3>
+        <button class="icon-btn" onclick="closeModal('activateModal')">✕</button>
+      </div>
+      <input type="hidden" id="actSubId" />
+
+      <div class="form-group">
+        <label class="form-label">اختر الباقة</label>
+        <select id="actPkgSelect" class="select" onchange="updateActivationPreview()"></select>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">تاريخ التفعيل *</label>
+          <input type="date" id="actDateInput" class="input" onchange="onActDateChanged()" />
+        </div>
+        <div>
+          <label class="form-label">احتساب الانتهاء</label>
+          <select id="actStartMode" class="select" onchange="updateActivationPreview()">
+            <option value="from_act">30 يوم من تاريخ التفعيل</option>
+            <option value="extend">تمديد 30 يوم بعد الانتهاء الحالي</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">حالة وطريقة الدفع *</label>
+          <select id="actPayMethod" class="select" onchange="onActPayMethodChanged()">
+            <option value="paid_cash">دفع وتفعيل — كاش (✓)</option>
+            <option value="paid_card">دفع وتفعيل — ماستركارد (✓)</option>
+            <option value="unpaid">تفعيل آجل / دين — بدون دفع (●)</option>
+          </select>
+        </div>
+        <div id="actPayDateGroup">
+          <label class="form-label">تاريخ الدفع *</label>
+          <input type="date" id="actPayDateInput" class="input" onchange="updateActivationPreview()" />
+        </div>
+      </div>
+
+      <div class="summary-box" id="actSummaryBox"></div>
+
+      <button class="btn btn-success btn-block" onclick="confirmActivation()">✓ تأكيد التفعيل وإصدار الوصل</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Settle Debt -->
+  <div class="modal-backdrop" id="settleModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="settleTitle">تسديد مبلغ مستحق</h3>
+        <button class="icon-btn" onclick="closeModal('settleModal')">✕</button>
+      </div>
+      <input type="hidden" id="settleSubId" />
+
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">المبلغ المدفوع (د.ع) *</label>
+          <input type="number" id="settleAmountInput" class="input" />
+        </div>
+        <div>
+          <label class="form-label">تاريخ الدفع *</label>
+          <input type="date" id="settleDateInput" class="input" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">طريقة الاستلام</label>
+        <select id="settleMethodSelect" class="select">
+          <option value="paid_cash">كاش (نقدي)</option>
+          <option value="paid_card">ماستركارد / تحويل</option>
+        </select>
+      </div>
+
+      <button class="btn btn-success btn-block" onclick="confirmSettleDebt()">✓ تسجيل الدفعة وإصدار وصل قبض</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Receipt Viewer -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>وصل قبض / تفعيل اشتراك</h3>
+        <button class="icon-btn" onclick="closeModal('receiptModal')">✕</button>
+      </div>
+      <div id="receiptBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Top-up Company Balance -->
+  <div class="modal-backdrop" id="topupModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>شحن رصيد الشركة</h3>
+        <button class="icon-btn" onclick="closeModal('topupModal')">✕</button>
+      </div>
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">المبلغ المضاف (د.ع) *</label>
+          <input type="number" id="topupAmountInput" class="input" placeholder="100000" />
+        </div>
+        <div>
+          <label class="form-label">تاريخ الشحن *</label>
+          <input type="date" id="topupDateInput" class="input" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظة (اختياري)</label>
+        <input type="text" id="topupNoteInput" class="input" placeholder="مثال: تحويل رصيد دفعة جديدة" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="confirmTopup()">إضافة للرصيد</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Expense -->
+  <div class="modal-backdrop" id="expenseModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تسجيل مصروف إضافي للبرج</h3>
+        <button class="icon-btn" onclick="closeModal('expenseModal')">✕</button>
+      </div>
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">المبلغ (د.ع) *</label>
+          <input type="number" id="expenseAmountInput" class="input" placeholder="15000" />
+        </div>
+        <div>
+          <label class="form-label">تاريخ المصروف *</label>
+          <input type="date" id="expenseDateInput" class="input" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">سبب المصروف *</label>
+        <input type="text" id="expenseNoteInput" class="input" placeholder="مثال: صيانة سكتور، كيبل، كهرباء..." />
+      </div>
+      <button class="btn btn-danger btn-block" onclick="confirmExpense()">حفظ المصروف</button>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Firebase Configuration (Embedded)
+    // ==========================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyDvKUwLbPra1aebajz4FqWq2UxN6C21MU8",
+      authDomain: "ameentower-6e0e2.firebaseapp.com",
+      databaseURL: "https://ameentower-6e0e2-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "ameentower-6e0e2",
+      storageBucket: "ameentower-6e0e2.firebasestorage.app",
+      messagingSenderId: "720887503101",
+      appId: "1:720887503101:web:4e0b3cd800c6ea7e2fc694"
+    };
+
+    const STORAGE_KEY = "amin_tower_clean_v1";
+    const USER_KEY = "amin_tower_user";
+    const THEME_KEY = "amin_tower_theme";
+
+    const DEFAULT_PACKAGES = [
+      { id: "pkg_35", name: "باقة 35,000", price: 35000, cost: 19000 },
+      { id: "pkg_40", name: "باقة 40,000", price: 40000, cost: 21000 },
+      { id: "pkg_50", name: "باقة 50,000", price: 50000, cost: 29000 }
+    ];
+
+    let appState = {
+      subscribers: [],
+      transactions: [],
+      companyBalance: 0,
+      receiptCounter: 1000,
+      packages: JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
+      pppoeSuffix: "@fkz81",
+      updatedAt: 0,
+      updatedBy: ""
+    };
+
+    let currentFilter = "all";
+    let db = null;
+    let docRef = null;
+    let isRemoteApplying = false;
+    let actPayDateManuallyEdited = false;
+
+    // ==========================================
+    // 2. Helpers (Dates, Numbers, Toast)
+    // ==========================================
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, days) {
+      if (!dateStr) return "";
+      const parts = dateStr.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      dt.setDate(dt.getDate() + days);
+      return getLocalDateStr(dt);
+    }
+
+    function diffDaysFromToday(expiryStr) {
+      if (!expiryStr) return null;
+      const todayParts = getLocalDateStr().split("-").map(Number);
+      const expParts = expiryStr.split("-").map(Number);
+      const t1 = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+      const t2 = new Date(expParts[0], expParts[1] - 1, expParts[2]);
+      return Math.round((t2 - t1) / (1000 * 60 * 60 * 24));
+    }
+
+    function fmtIQD(num) {
+      return Number(num || 0).toLocaleString("en-US") + " د.ع";
+    }
+
+    function fmtNum(num) {
+      return Number(num || 0).toLocaleString("en-US");
+    }
+
+    function getUserName() {
+      return localStorage.getItem(USER_KEY) || "مستخدم";
+    }
+
+    function nextReceiptNumber() {
+      appState.receiptCounter = Number(appState.receiptCounter || 1000) + 1;
+      return "REC-" + appState.receiptCounter;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function copyText(text, label = "النص") {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(`تم نسخ ${label} ✓`)).catch(() => fallbackCopy(text, label));
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`تم نسخ ${label} ✓`);
+    }
+
+    // ==========================================
+    // 3. Persistence & Firebase Realtime Sync
+    // ==========================================
+    function normalizeState(rawObj) {
+      return {
+        subscribers: Array.isArray(rawObj.subscribers) ? rawObj.subscribers : [],
+        transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
+        companyBalance: Number(rawObj.companyBalance || 0),
+        receiptCounter: Number(rawObj.receiptCounter || 1000),
+        packages: Array.isArray(rawObj.packages) && rawObj.packages.length ? rawObj.packages : JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
+        pppoeSuffix: rawObj.pppoeSuffix || "@fkz81",
+        updatedAt: Number(rawObj.updatedAt || 0),
+        updatedBy: rawObj.updatedBy || ""
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          appState = normalizeState(JSON.parse(raw));
+        }
+      } catch (e) {
+        console.error("Local load error:", e);
+      }
+    }
+
+    function saveState(pushToCloud = true) {
+      appState.updatedAt = Date.now();
+      appState.updatedBy = getUserName();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      renderAll();
+
+      if (pushToCloud && docRef && !isRemoteApplying) {
+        setSyncStatus("syncing", "جاري الحفظ...");
+        docRef.set(appState, { merge: true })
+          .then(() => setSyncStatus("online", "متصل بالسحابة"))
+          .catch(() => setSyncStatus("offline", "محفوظ محلياً"));
+      }
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      const badge = document.getElementById("settingsSyncBadge");
+      dot.className = "dot " + state;
+      label.textContent = text;
+      if (badge) {
+        badge.textContent = text;
+        badge.className = "badge " + (state === "online" ? "badge-active" : state === "syncing" ? "badge-warn" : "badge-info");
+      }
+    }
+
+    function initFirebase() {
+      try {
+        if (typeof firebase === "undefined") {
+          setSyncStatus("offline", "وضع أوفلاين");
+          return;
+        }
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        db = firebase.firestore();
+        db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+        docRef = db.collection("al_ameen_tower").doc("main");
+
+        docRef.onSnapshot(
+          (snap) => {
+            if (snap.exists) {
+              const cloudData = snap.data();
+              if ((cloudData.updatedAt || 0) >= (appState.updatedAt || 0)) {
+                isRemoteApplying = true;
+                appState = normalizeState(cloudData);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                renderAll();
+                isRemoteApplying = false;
+              }
+            } else if (appState.subscribers.length > 0 || appState.companyBalance > 0 || appState.transactions.length > 0) {
+              docRef.set(appState, { merge: true });
+            }
+            setSyncStatus(snap.metadata.fromCache && !navigator.onLine ? "offline" : "online", snap.metadata.fromCache && !navigator.onLine ? "وضع أوفلاين" : "متصل بالسحابة");
+          },
+          () => setSyncStatus("offline", "محفوظ محلياً")
+        );
+      } catch (e) {
+        setSyncStatus("offline", "وضع أوفلاين");
+      }
+    }
+
+    function manualSync() {
+      if (!docRef) {
+        initFirebase();
+        showToast("جاري إعادة الاتصال بالسحابة...");
+        return;
+      }
+      setSyncStatus("syncing", "جاري المزامنة...");
+      docRef.get()
+        .then((snap) => {
+          if (snap.exists) {
+            const cloudData = snap.data();
+            if ((cloudData.updatedAt || 0) > (appState.updatedAt || 0)) {
+              isRemoteApplying = true;
+              appState = normalizeState(cloudData);
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+              renderAll();
+              isRemoteApplying = false;
+            } else {
+              docRef.set(appState, { merge: true });
+            }
+          } else {
+            docRef.set(appState, { merge: true });
+          }
+          setSyncStatus("online", "متصل بالسحابة");
+          showToast("تمت المزامنة بنجاح ✓");
+        })
+        .catch(() => {
+          setSyncStatus("offline", "وضع أوفلاين");
+          showToast("لا يوجد إنترنت حالياً — البيانات محفوظة محلياً");
+        });
+    }
+
+    // ==========================================
+    // 4. UI Navigation, Theme & User Setup
+    // ==========================================
+    function switchTab(tabId) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.getElementById("view-" + tabId).classList.add("active");
+      document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add("active");
+      if (tabId === "grid") renderGrid();
+      if (tabId === "finance") renderFinance();
+      if (tabId === "reports") renderReports();
+      if (tabId === "settings") renderSettings();
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function openUserModal() {
+      document.getElementById("userNameInput").value = localStorage.getItem(USER_KEY) || "";
+      openModal("userModal");
+    }
+
+    function saveUserName() {
+      const val = document.getElementById("userNameInput").value.trim();
+      if (!val) {
+        showToast("يرجى كتابة اسمك أولاً");
+        return;
+      }
+      localStorage.setItem(USER_KEY, val);
+      updateUserLabels();
+      closeModal("userModal");
+      showToast(`أهلاً بك يا ${val}`);
+    }
+
+    function updateUserLabels() {
+      const name = getUserName();
+      document.getElementById("currentUserLabel").textContent = name;
+      const setLbl = document.getElementById("settingsUserName");
+      if (setLbl) setLbl.textContent = name;
+    }
+
+    // ==========================================
+    // 5. Subscribers CRUD & Filtering
+    // ==========================================
+    function getFullPppoe(prefix) {
+      const clean = (prefix || "").trim();
+      if (!clean) return "";
+      const suffix = appState.pppoeSuffix || "@fkz81";
+      return clean.includes("@") ? clean : clean + suffix;
+    }
+
+    function getSubStatusInfo(sub) {
+      const diff = diffDaysFromToday(sub.expiryDate);
+      if (diff === null) {
+        return { code: "expired", label: "غير مفعّل", badgeClass: "badge-expired", priority: 2 };
+      }
+      if (diff < 0) {
+        return { code: "expired", label: `منتهي منذ ${Math.abs(diff)} يوم`, badgeClass: "badge-expired", priority: 1 };
+      }
+      if (diff === 0) {
+        return { code: "expiring", label: "ينتهي اليوم!", badgeClass: "badge-warn", priority: 0 };
+      }
+      if (diff === 1) {
+        return { code: "expiring", label: "ينتهي باجر!", badgeClass: "badge-warn", priority: 0 };
+      }
+      if (diff <= 3) {
+        return { code: "active", label: `فعال (باقي ${diff} أيام)`, badgeClass: "badge-warn", priority: 3 };
+      }
+      return { code: "active", label: `فعال (باقي ${diff} يوم)`, badgeClass: "badge-active", priority: 4 };
+    }
+
+    function getPackageById(id) {
+      return appState.packages.find(p => p.id === id) || appState.packages[0] || DEFAULT_PACKAGES[0];
+    }
+
+    function renderSubscribers() {
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const subs = appState.subscribers;
+
+      let counts = { all: subs.length, active: 0, expiring: 0, expired: 0, unpaid: 0 };
+      subs.forEach(s => {
+        const st = getSubStatusInfo(s);
+        if (st.code === "active" || st.code === "expiring") counts.active++;
+        if (st.code === "expiring") counts.expiring++;
+        if (st.code === "expired") counts.expired++;
+        if (s.paymentStatus === "unpaid") counts.unpaid++;
+      });
+
+      const filters = [
+        { id: "all", label: `الكل (${counts.all})` },
+        { id: "active", label: `فعال (${counts.active})` },
+        { id: "expiring", label: `ينتهي اليوم وباجر (${counts.expiring})` },
+        { id: "expired", label: `منتهي (${counts.expired})` },
+        { id: "unpaid", label: `ديون غير مدفوعة (${counts.unpaid})` }
+      ];
+
+      document.getElementById("filterChips").innerHTML = filters.map(f =>
+        `<button class="chip ${currentFilter === f.id ? "active" : ""}" onclick="setFilter('${f.id}')">${f.label}</button>`
+      ).join("");
+
+      const filtered = subs
+        .filter(s => {
+          const st = getSubStatusInfo(s);
+          if (currentFilter === "active" && st.code === "expired") return false;
+          if (currentFilter === "expiring" && st.code !== "expiring") return false;
+          if (currentFilter === "expired" && st.code !== "expired") return false;
+          if (currentFilter === "unpaid" && s.paymentStatus !== "unpaid") return false;
+
+          if (!query) return true;
+          const fullUser = getFullPppoe(s.pppoeUser).toLowerCase();
+          return (
+            (s.name || "").toLowerCase().includes(query) ||
+            fullUser.includes(query) ||
+            (s.phone || "").includes(query)
+          );
+        })
+        .sort((a, b) => getSubStatusInfo(a).priority - getSubStatusInfo(b).priority);
+
+      const container = document.getElementById("subscribersList");
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-icon">📡</div>
+            <div style="font-weight:800; font-size:15px; margin-bottom:6px;">
+              ${subs.length === 0 ? "لا يوجد مشتركين مسجلين بعد" : "لا توجد نتائج مطابقة للبحث"}
+            </div>
+            <div style="font-size:13px; margin-bottom:14px;">
+              ${subs.length === 0 ? "ابدأ بإضافة أول مشترك في برج الأمين وستتم مزامنته تلقائياً مع العائلة." : "جرّب تغيير كلمة البحث أو الفلتر بالأعلى."}
+            </div>
+            ${subs.length === 0 ? `<button class="btn btn-primary" onclick="openSubModal()">+ إضافة أول مشترك</button>` : ""}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => {
+        const pkg = getPackageById(s.packageId);
+        const st = getSubStatusInfo(s);
+        const fullPppoe = getFullPppoe(s.pppoeUser);
+        const debtVal = Number(s.debtAmount || pkg.price);
+        const payBadge = s.paymentStatus === "unpaid"
+          ? `<span class="badge badge-warn">● دين (${fmtNum(debtVal)} د.ع)</span>`
+          : s.paymentStatus === "paid_card"
+            ? `<span class="badge badge-info">✓ ماستركارد</span>`
+            : `<span class="badge badge-active">✓ كاش</span>`;
+
+        return `
+          <div class="card">
+            <div class="sub-top">
+              <div>
+                <h3 class="sub-name">${escapeHtml(s.name)}</h3>
+                <div class="sub-badges">
+                  <span class="badge badge-pkg">${fmtNum(pkg.price)} د.ع</span>
+                  <span class="badge ${st.badgeClass}">${st.label}</span>
+                  ${payBadge}
+                </div>
+              </div>
+            </div>
+            <div class="sub-meta">
+              <span>📅 ينتهي: <strong>${s.expiryDate || "غير محدد"}</strong></span>
+              ${s.lastPaymentDate ? `<span>💵 تاريخ الدفع: <strong>${s.lastPaymentDate}</strong></span>` : ""}
+              ${fullPppoe ? `<span dir="ltr">🔑 ${escapeHtml(fullPppoe)}</span>` : ""}
+            </div>
+            <div class="sub-actions">
+              <button class="btn btn-primary btn-sm" onclick="openActivateModal('${s.id}')">تفعيل اشتراك</button>
+              <button class="btn btn-secondary btn-sm" onclick="openDetailsModal('${s.id}')">التفاصيل والوصولات</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setFilter(f) {
+      currentFilter = f;
+      renderSubscribers();
+    }
+
+    function onSubActDateChange() {
+      const actDate = document.getElementById("subActDateInput").value;
+      if (actDate) {
+        document.getElementById("subExpiryInput").value = addDays(actDate, 30);
+        if (!document.getElementById("subPayDateInput").value) {
+          document.getElementById("subPayDateInput").value = actDate;
+        }
+      }
+    }
+
+    function toggleSubPayDateVisibility() {
+      const st = document.getElementById("subPayStatusSelect").value;
+      document.getElementById("subPayDateWrapper").style.display = st === "unpaid" ? "none" : "block";
+    }
+
+    function openSubModal(subId = null) {
+      const pkgSelect = document.getElementById("subPkgSelect");
+      pkgSelect.innerHTML = appState.packages.map(p =>
+        `<option value="${p.id}">${p.name} (${fmtNum(p.price)} د.ع)</option>`
+      ).join("");
+      document.getElementById("pppoeSuffixPreview").textContent = appState.pppoeSuffix || "@fkz81";
+
+      if (subId) {
+        const s = appState.subscribers.find(x => x.id === subId);
+        if (!s) return;
+        document.getElementById("subModalTitle").textContent = "تعديل بيانات المشترك";
+        document.getElementById("subIdInput").value = s.id;
+        document.getElementById("subNameInput").value = s.name || "";
+        document.getElementById("subPhoneInput").value = s.phone || "";
+        document.getElementById("subPppoeUserInput").value = (s.pppoeUser || "").replace(appState.pppoeSuffix, "");
+        document.getElementById("subPppoePassInput").value = s.pppoePass || "";
+        document.getElementById("subPkgSelect").value = s.packageId || appState.packages[0].id;
+        document.getElementById("subActDateInput").value = s.lastActivationDate || "";
+        document.getElementById("subExpiryInput").value = s.expiryDate || "";
+        document.getElementById("subPayStatusSelect").value = s.paymentStatus || "paid_cash";
+        document.getElementById("subPayDateInput").value = s.lastPaymentDate || "";
+        document.getElementById("subNotesInput").value = s.notes || "";
+        document.getElementById("deleteSubBtn").style.display = "inline-flex";
+        document.getElementById("newSubFinanceOption").style.display = "none";
+      } else {
+        const today = getLocalDateStr();
+        document.getElementById("subModalTitle").textContent = "إضافة مشترك جديد";
+        document.getElementById("subIdInput").value = "";
+        document.getElementById("subNameInput").value = "";
+        document.getElementById("subPhoneInput").value = "";
+        document.getElementById("subPppoeUserInput").value = "";
+        document.getElementById("subPppoePassInput").value = "";
+        document.getElementById("subPkgSelect").value = appState.packages[0].id;
+        document.getElementById("subActDateInput").value = today;
+        document.getElementById("subExpiryInput").value = addDays(today, 30);
+        document.getElementById("subPayStatusSelect").value = "paid_cash";
+        document.getElementById("subPayDateInput").value = today;
+        document.getElementById("subNotesInput").value = "";
+        document.getElementById("deleteSubBtn").style.display = "none";
+        document.getElementById("newSubFinanceOption").style.display = "block";
+        document.getElementById("subRecordLedgerCheck").checked = true;
+        document.getElementById("subDeductCompanyCheck").checked = false;
+      }
+      toggleSubPayDateVisibility();
+      openModal("subModal");
+    }
+
+    function saveSubscriber() {
+      const id = document.getElementById("subIdInput").value;
+      const name = document.getElementById("subNameInput").value.trim();
+      if (!name) {
+        showToast("يرجى إدخال اسم المشترك");
+        return;
+      }
+      const phone = document.getElementById("subPhoneInput").value.trim();
+      const rawUser = document.getElementById("subPppoeUserInput").value.trim().replace(appState.pppoeSuffix, "");
+      const pppoePass = document.getElementById("subPppoePassInput").value.trim();
+      const packageId = document.getElementById("subPkgSelect").value;
+      const lastActivationDate = document.getElementById("subActDateInput").value;
+      const expiryDate = document.getElementById("subExpiryInput").value;
+      const paymentStatus = document.getElementById("subPayStatusSelect").value;
+      const lastPaymentDate = paymentStatus === "unpaid" ? "" : document.getElementById("subPayDateInput").value;
+      const notes = document.getElementById("subNotesInput").value.trim();
+      const pkg = getPackageById(packageId);
+
+      if (id) {
+        const idx = appState.subscribers.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          appState.subscribers[idx] = {
+            ...appState.subscribers[idx],
+            name, phone, pppoeUser: rawUser, pppoePass, packageId,
+            lastActivationDate, expiryDate, paymentStatus, lastPaymentDate,
+            debtAmount: paymentStatus === "unpaid" ? Number(appState.subscribers[idx].debtAmount || pkg.price) : 0,
+            notes
+          };
+        }
+        showToast("تم تحديث بيانات المشترك ✓");
+      } else {
+        const newSubId = "sub_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+        const newSub = {
+          id: newSubId,
+          name,
+          phone,
+          pppoeUser: rawUser,
+          pppoePass,
+          packageId,
+          lastActivationDate,
+          expiryDate,
+          paymentStatus,
+          lastPaymentDate,
+          debtAmount: paymentStatus === "unpaid" ? Number(pkg.price) : 0,
+          notes,
+          months: {}
+        };
+        const refMonth = (lastActivationDate || expiryDate || getLocalDateStr()).slice(0, 7);
+        if (expiryDate) {
+          newSub.months[refMonth] = paymentStatus === "unpaid" ? "due" : "paid";
+        }
+        appState.subscribers.push(newSub);
+
+        const recordInLedger = document.getElementById("subRecordLedgerCheck").checked;
+        const deductCompany = document.getElementById("subDeductCompanyCheck").checked;
+        if (recordInLedger && (expiryDate || lastPaymentDate)) {
+          const actDate = lastActivationDate || getLocalDateStr();
+          const payDate = paymentStatus === "unpaid" ? "" : (lastPaymentDate || actDate);
+          const costVal = deductCompany ? Number(pkg.cost || 0) : 0;
+          if (deductCompany) {
+            appState.companyBalance = Number(appState.companyBalance || 0) - costVal;
+          }
+          appState.transactions.unshift({
+            id: "tx_" + Date.now(),
+            receiptNo: paymentStatus === "unpaid" ? "" : nextReceiptNumber(),
+            type: "activation",
+            subId: newSubId,
+            subName: name,
+            pkgName: pkg.name,
+            revenue: paymentStatus === "unpaid" ? 0 : Number(pkg.price),
+            expectedRevenue: Number(pkg.price),
+            cost: costVal,
+            profit: (paymentStatus === "unpaid" ? 0 : Number(pkg.price)) - costVal,
+            payMethod: paymentStatus,
+            actDate,
+            actMonth: actDate.slice(0, 7),
+            payDate,
+            payMonth: payDate ? payDate.slice(0, 7) : "",
+            date: actDate,
+            month: actDate.slice(0, 7),
+            by: getUserName()
+          });
+        }
+        showToast("تمت إضافة المشترك ✓");
+      }
+
+      closeModal("subModal");
+      saveState();
+    }
+
+    function deleteSubscriber() {
+      const id = document.getElementById("subIdInput").value;
+      if (!id) return;
+      if (!confirm("هل أنت متأكد من حذف هذا المشترك نهائياً؟")) return;
+      appState.subscribers = appState.subscribers.filter(x => x.id !== id);
+      closeModal("subModal");
+      saveState();
+      showToast("تم حذف المشترك");
+    }
+
+    function openDetailsModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const pkg = getPackageById(s.packageId);
+      const st = getSubStatusInfo(s);
+      const fullPppoe = getFullPppoe(s.pppoeUser);
+      const debtVal = Number(s.debtAmount || pkg.price);
+      const lastTx = appState.transactions.find(t => t.subId === s.id && (t.type === "activation" || t.type === "debt_paid"));
+
+      document.getElementById("detName").textContent = s.name;
+      document.getElementById("detailsBody").innerHTML = `
+        <div class="summary-box">
+          <div class="summary-row"><span>الباقة:</span><span>${pkg.name} (${fmtIQD(pkg.price)})</span></div>
+          <div class="summary-row"><span>الحالة:</span><span>${st.label}</span></div>
+          <div class="summary-row"><span>تاريخ التفعيل:</span><span>${s.lastActivationDate || "غير محدد"}</span></div>
+          <div class="summary-row"><span>تاريخ الانتهاء:</span><span>${s.expiryDate || "غير محدد"}</span></div>
+          <div class="summary-row"><span>حالة الدفع:</span><span>${s.paymentStatus === "unpaid" ? `دين مستحق (${fmtIQD(debtVal)})` : s.paymentStatus === "paid_card" ? "مدفوع ماستركارد (✓)" : "مدفوع كاش (✓)"}</span></div>
+          <div class="summary-row"><span>تاريخ الدفع:</span><span>${s.lastPaymentDate || "لم يُدفع بعد"}</span></div>
+          ${s.phone ? `<div class="summary-row"><span>الهاتف:</span><span dir="ltr">${escapeHtml(s.phone)}</span></div>` : ""}
+          ${s.notes ? `<div class="summary-row"><span>ملاحظات:</span><span>${escapeHtml(s.notes)}</span></div>` : ""}
+        </div>
+
+        <div class="card" style="background:var(--surface-2); margin-bottom:12px;">
+          <div style="font-weight:800; font-size:13.5px; margin-bottom:8px;">بيانات الدخول (PPPoE — محفوظة أوفلاين)</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span dir="ltr" style="font-weight:700;">${escapeHtml(fullPppoe || "غير مسجل")}</span>
+            ${fullPppoe ? `<button class="btn btn-secondary btn-sm" onclick="copyText('${escapeAttr(fullPppoe)}', 'اليوزر')">نسخ اليوزر</button>` : ""}
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span dir="ltr" style="font-weight:700;">${escapeHtml(s.pppoePass || "غير مسجل")}</span>
+            ${s.pppoePass ? `<button class="btn btn-secondary btn-sm" onclick="copyText('${escapeAttr(s.pppoePass)}', 'الباسورد')">نسخ الباسورد</button>` : ""}
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-primary" onclick="closeModal('detailsModal'); openActivateModal('${s.id}')">تفعيل اشتراك</button>
+          <button class="btn btn-secondary" onclick="closeModal('detailsModal'); openSubModal('${s.id}')">✏️ تعديل البيانات</button>
+          ${s.paymentStatus === "unpaid" ? `<button class="btn btn-success" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSettleModal('${s.id}')">💵 تسديد الدين (${fmtIQD(debtVal)})</button>` : ""}
+          ${lastTx ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openReceiptModal('${lastTx.id}')">🧾 عرض آخر وصل قبض</button>` : ""}
+          ${s.phone ? `<a class="btn btn-secondary" style="grid-column:1/-1; text-decoration:none;" target="_blank" href="https://wa.me/${formatIraqWhatsApp(s.phone)}?text=${encodeURIComponent(`مرحباً ${s.name}، نود تذكيركم بموعد تجديد اشتراك الإنترنت (${pkg.name}) في برج الأمين. ينتهي بتاريخ: ${s.expiryDate || ''}`)}">💬 إرسال تذكير واتساب</a>` : ""}
+        </div>
+      `;
+      openModal("detailsModal");
+    }
+
+    function formatIraqWhatsApp(phone) {
+      let clean = phone.replace(/\D/g, "");
+      if (clean.startsWith("07")) clean = "964" + clean.slice(1);
+      return clean;
+    }
+
+    // ==========================================
+    // 6. Subscription Activation, Debt & Receipts
+    // ==========================================
+    function openActivateModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+
+      const today = getLocalDateStr();
+      actPayDateManuallyEdited = false;
+      document.getElementById("actSubId").value = s.id;
+      document.getElementById("actTitle").textContent = `تفعيل: ${s.name}`;
+
+      const pkgSelect = document.getElementById("actPkgSelect");
+      pkgSelect.innerHTML = appState.packages.map(p =>
+        `<option value="${p.id}">${p.name} — البيع: ${fmtNum(p.price)} | الكلفة: ${fmtNum(p.cost)}</option>`
+      ).join("");
+      pkgSelect.value = s.packageId || appState.packages[0].id;
+
+      document.getElementById("actDateInput").value = today;
+      document.getElementById("actPayDateInput").value = today;
+
+      const diff = diffDaysFromToday(s.expiryDate);
+      document.getElementById("actStartMode").value = (diff !== null && diff > 0) ? "extend" : "from_act";
+      document.getElementById("actPayMethod").value = "paid_cash";
+      document.getElementById("actPayDateGroup").style.display = "block";
+
+      document.getElementById("actPayDateInput").oninput = () => {
+        actPayDateManuallyEdited = true;
+        updateActivationPreview();
+      };
+
+      updateActivationPreview();
+      openModal("activateModal");
+    }
+
+    function onActDateChanged() {
+      const actDate = document.getElementById("actDateInput").value;
+      if (actDate && !actPayDateManuallyEdited) {
+        document.getElementById("actPayDateInput").value = actDate;
+      }
+      updateActivationPreview();
+    }
+
+    function onActPayMethodChanged() {
+      const method = document.getElementById("actPayMethod").value;
+      document.getElementById("actPayDateGroup").style.display = method === "unpaid" ? "none" : "block";
+      updateActivationPreview();
+    }
+
+    function updateActivationPreview() {
+      const subId = document.getElementById("actSubId").value;
+      const s = appState.subscribers.find(x => x.id === subId);
+      const pkg = getPackageById(document.getElementById("actPkgSelect").value);
+      const mode = document.getElementById("actStartMode").value;
+      const payMethod = document.getElementById("actPayMethod").value;
+      const actDate = document.getElementById("actDateInput").value || getLocalDateStr();
+      const payDate = payMethod === "unpaid" ? "آجل (غير مدفوع)" : (document.getElementById("actPayDateInput").value || actDate);
+
+      const baseDate = (mode === "extend" && s && s.expiryDate && diffDaysFromToday(s.expiryDate) > 0)
+        ? s.expiryDate
+        : actDate;
+      const newExpiry = addDays(baseDate, 30);
+      const profit = pkg.price - pkg.cost;
+      const afterBalance = appState.companyBalance - pkg.cost;
+
+      document.getElementById("actSummaryBox").innerHTML = `
+        <div class="summary-row"><span>تاريخ التفعيل:</span><strong>${actDate}</strong></div>
+        <div class="summary-row"><span>تاريخ انتهاء الاشتراك:</span><strong>${newExpiry}</strong></div>
+        <div class="summary-row"><span>تاريخ الدفع المعتمد بالتقرير:</span><strong>${payDate}</strong></div>
+        <div class="summary-row"><span>المبلغ للزبون:</span><span>${fmtIQD(pkg.price)} (${payMethod === "unpaid" ? "دين ●" : "مدفوع ✓"})</span></div>
+        <div class="summary-row"><span>يُخصم من رصيد الشركة:</span><span style="color:var(--danger);">- ${fmtIQD(pkg.cost)}</span></div>
+        <div class="summary-row"><span>صافي الربح:</span><span style="color:var(--success);">+ ${fmtIQD(profit)}</span></div>
+        <div class="summary-row">
+          <span>رصيد الشركة بعد التفعيل:</span>
+          <span style="color:${afterBalance < 0 ? "var(--danger)" : "inherit"};">${fmtIQD(afterBalance)}</span>
+        </div>
+      `;
+    }
+
+    function confirmActivation() {
+      const subId = document.getElementById("actSubId").value;
+      const idx = appState.subscribers.findIndex(x => x.id === subId);
+      if (idx === -1) return;
+
+      const s = appState.subscribers[idx];
+      const pkg = getPackageById(document.getElementById("actPkgSelect").value);
+      const mode = document.getElementById("actStartMode").value;
+      const payMethod = document.getElementById("actPayMethod").value;
+      const actDate = document.getElementById("actDateInput").value || getLocalDateStr();
+      const payDate = payMethod === "unpaid" ? "" : (document.getElementById("actPayDateInput").value || actDate);
+
+      const baseDate = (mode === "extend" && s.expiryDate && diffDaysFromToday(s.expiryDate) > 0)
+        ? s.expiryDate
+        : actDate;
+      const newExpiry = addDays(baseDate, 30);
+      const actMonth = actDate.slice(0, 7);
+      const payMonth = payDate ? payDate.slice(0, 7) : "";
+
+      if (!s.months) s.months = {};
+      s.months[actMonth] = payMethod === "unpaid" ? "due" : "paid";
+      s.packageId = pkg.id;
+      s.lastActivationDate = actDate;
+      s.lastPaymentDate = payDate;
+      s.expiryDate = newExpiry;
+      s.paymentStatus = payMethod;
+      s.debtAmount = payMethod === "unpaid" ? Number(pkg.price) : 0;
+
+      appState.companyBalance = Number(appState.companyBalance || 0) - Number(pkg.cost || 0);
+
+      const txId = "tx_" + Date.now();
+      const receiptNo = nextReceiptNumber();
+      appState.transactions.unshift({
+        id: txId,
+        receiptNo,
+        type: "activation",
+        subId: s.id,
+        subName: s.name,
+        pkgName: pkg.name,
+        revenue: payMethod === "unpaid" ? 0 : Number(pkg.price),
+        expectedRevenue: Number(pkg.price),
+        cost: Number(pkg.cost),
+        profit: (payMethod === "unpaid" ? 0 : Number(pkg.price)) - Number(pkg.cost),
+        payMethod,
+        actDate,
+        actMonth,
+        payDate,
+        payMonth,
+        expiryDate: newExpiry,
+        date: actDate,
+        month: actMonth,
+        by: getUserName()
+      });
+
+      closeModal("activateModal");
+      saveState();
+      showToast(`تم تفعيل ${s.name} حتى ${newExpiry} ✓`);
+      openReceiptModal(txId);
+    }
+
+    function openSettleModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const pkg = getPackageById(s.packageId);
+      const debt = Number(s.debtAmount || pkg.price);
+
+      document.getElementById("settleSubId").value = s.id;
+      document.getElementById("settleTitle").textContent = `تسديد دين: ${s.name}`;
+      document.getElementById("settleAmountInput").value = debt;
+      document.getElementById("settleDateInput").value = getLocalDateStr();
+      document.getElementById("settleMethodSelect").value = "paid_cash";
+      openModal("settleModal");
+    }
+
+    function confirmSettleDebt() {
+      const subId = document.getElementById("settleSubId").value;
+      const idx = appState.subscribers.findIndex(x => x.id === subId);
+      if (idx === -1) return;
+
+      const s = appState.subscribers[idx];
+      const pkg = getPackageById(s.packageId);
+      const currentDebt = Number(s.debtAmount || pkg.price);
+      const paidNow = Number(document.getElementById("settleAmountInput").value || 0);
+      const payDate = document.getElementById("settleDateInput").value || getLocalDateStr();
+      const method = document.getElementById("settleMethodSelect").value;
+
+      if (paidNow <= 0) {
+        showToast("يرجى إدخال مبلغ صحيح");
+        return;
+      }
+
+      const remaining = Math.max(0, currentDebt - paidNow);
+      const payMonth = payDate.slice(0, 7);
+      const actMonth = (s.lastActivationDate || payDate).slice(0, 7);
+
+      s.lastPaymentDate = payDate;
+      if (!s.months) s.months = {};
+
+      if (remaining === 0) {
+        s.paymentStatus = method;
+        s.debtAmount = 0;
+        s.months[actMonth] = "paid";
+      } else {
+        s.paymentStatus = "unpaid";
+        s.debtAmount = remaining;
+      }
+
+      const txId = "tx_" + Date.now();
+      const receiptNo = nextReceiptNumber();
+      appState.transactions.unshift({
+        id: txId,
+        receiptNo,
+        type: "debt_paid",
+        subId: s.id,
+        subName: s.name,
+        pkgName: pkg.name,
+        revenue: paidNow,
+        remainingDebt: remaining,
+        cost: 0,
+        profit: paidNow,
+        payMethod: method,
+        actDate: s.lastActivationDate || payDate,
+        actMonth,
+        payDate,
+        payMonth,
+        expiryDate: s.expiryDate || "",
+        date: payDate,
+        month: payMonth,
+        by: getUserName()
+      });
+
+      closeModal("settleModal");
+      saveState();
+      showToast(`تم تسجيل دفعة ${fmtIQD(paidNow)} لـ ${s.name} ✓`);
+      openReceiptModal(txId);
+    }
+
+    function openReceiptModal(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      const isUnpaid = tx.payMethod === "unpaid";
+      const amountShown = isUnpaid ? tx.expectedRevenue : tx.revenue;
+      const payMethodText = tx.payMethod === "unpaid"
+        ? "آجل / دين (غير مدفوع بعد)"
+        : tx.payMethod === "paid_card"
+          ? "ماستركارد / إلكتروني"
+          : "نقدي (كاش)";
+
+      const whatsappText = [
+        `🧾 *وصل ${isUnpaid ? "تفعيل آجل" : "قبض اشتراك"} — برج إنترنت الأمين*`,
+        `• رقم الوصل: ${tx.receiptNo || "-"}`,
+        `• المشترك: ${tx.subName}`,
+        `• الباقة: ${tx.pkgName}`,
+        `• المبلغ: ${fmtIQD(amountShown)}`,
+        `• حالة الدفع: ${payMethodText}`,
+        `• تاريخ التفعيل: ${tx.actDate || tx.date}`,
+        tx.payDate ? `• تاريخ الدفع: ${tx.payDate}` : "",
+        tx.expiryDate ? `• ينتهي الاشتراك بتاريخ: ${tx.expiryDate}` : "",
+        tx.remainingDebt > 0 ? `• المتبقي بذمة المشترك: ${fmtIQD(tx.remainingDebt)}` : "",
+        `• المستلم: ${tx.by || getUserName()}`
+      ].filter(Boolean).join("\n");
+
+      document.getElementById("receiptBody").innerHTML = `
+        <div class="receipt-box">
+          <div class="receipt-header">
+            <div style="font-weight:900; font-size:16px; color:var(--primary-text);">برج إنترنت الأمين</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${isUnpaid ? "إشعار تفعيل اشتراك (آجل)" : "وصل استلام مبلغ اشتراك"}</div>
+            <div style="font-weight:800; font-size:13px; margin-top:4px;" dir="ltr">${tx.receiptNo || ""}</div>
+          </div>
+          <div class="summary-row"><span>اسم المشترك:</span><strong>${escapeHtml(tx.subName)}</strong></div>
+          <div class="summary-row"><span>الباقة:</span><span>${escapeHtml(tx.pkgName)}</span></div>
+          <div class="summary-row"><span>المبلغ:</span><strong>${fmtIQD(amountShown)}</strong></div>
+          <div class="summary-row"><span>طريقة الدفع:</span><span>${payMethodText}</span></div>
+          <div class="summary-row"><span>تاريخ التفعيل:</span><span>${tx.actDate || tx.date}</span></div>
+          ${tx.payDate ? `<div class="summary-row"><span>تاريخ الدفع:</span><strong>${tx.payDate}</strong></div>` : ""}
+          ${tx.expiryDate ? `<div class="summary-row"><span>تاريخ الانتهاء:</span><span>${tx.expiryDate}</span></div>` : ""}
+          ${tx.remainingDebt > 0 ? `<div class="summary-row"><span>المتبقي دين:</span><strong style="color:var(--danger);">${fmtIQD(tx.remainingDebt)}</strong></div>` : ""}
+          <div class="summary-row"><span>المستلم:</span><span>${escapeHtml(tx.by || "")}</span></div>
+        </div>
+
+        <button class="btn btn-success btn-block" onclick="copyText(\`${escapeAttr(whatsappText)}\`, 'الوصل')">📋 نسخ الوصل لإرساله بالواتساب</button>
+      `;
+      openModal("receiptModal");
+    }
+
+    function openTopupModal(preset = 0) {
+      document.getElementById("topupAmountInput").value = preset || "";
+      document.getElementById("topupDateInput").value = getLocalDateStr();
+      document.getElementById("topupNoteInput").value = "";
+      openModal("topupModal");
+    }
+
+    function confirmTopup() {
+      const amount = Number(document.getElementById("topupAmountInput").value || 0);
+      if (amount <= 0) {
+        showToast("يرجى إدخال مبلغ صحيح");
+        return;
+      }
+      const dateStr = document.getElementById("topupDateInput").value || getLocalDateStr();
+      const note = document.getElementById("topupNoteInput").value.trim() || "شحن رصيد الشركة";
+
+      appState.companyBalance = Number(appState.companyBalance || 0) + amount;
+      appState.transactions.unshift({
+        id: "tx_" + Date.now(),
+        type: "topup",
+        amount,
+        note,
+        date: dateStr,
+        month: dateStr.slice(0, 7),
+        by: getUserName()
+      });
+
+      closeModal("topupModal");
+      saveState();
+      showToast(`تمت إضافة ${fmtIQD(amount)} لرصيد الشركة ✓`);
+    }
+
+    function openExpenseModal() {
+      document.getElementById("expenseAmountInput").value = "";
+      document.getElementById("expenseDateInput").value = getLocalDateStr();
+      document.getElementById("expenseNoteInput").value = "";
+      openModal("expenseModal");
+    }
+
+    function confirmExpense() {
+      const amount = Number(document.getElementById("expenseAmountInput").value || 0);
+      if (amount <= 0) {
+        showToast("يرجى إدخال مبلغ المصروف");
+        return;
+      }
+      const dateStr = document.getElementById("expenseDateInput").value || getLocalDateStr();
+      const note = document.getElementById("expenseNoteInput").value.trim() || "مصروف إضافي";
+
+      appState.transactions.unshift({
+        id: "tx_" + Date.now(),
+        type: "expense",
+        amount,
+        note,
+        date: dateStr,
+        month: dateStr.slice(0, 7),
+        by: getUserName()
+      });
+
+      closeModal("expenseModal");
+      saveState();
+      showToast("تم تسجيل المصروف ✓");
+    }
+
+    // ==========================================
+    // 7. 12-Month Grid Matrix
+    // ==========================================
+    function initGridYears() {
+      const currentYear = new Date().getFullYear();
+      const sel = document.getElementById("gridYearSelect");
+      sel.innerHTML = [currentYear - 1, currentYear, currentYear + 1].map(y =>
+        `<option value="${y}" ${y === currentYear ? "selected" : ""}>سنة ${y}</option>`
+      ).join("");
+    }
+
+    function renderGrid() {
+      const year = document.getElementById("gridYearSelect").value || String(new Date().getFullYear());
+      const q = (document.getElementById("gridSearchInput").value || "").trim().toLowerCase();
+      const subs = appState.subscribers.filter(s => !q || (s.name || "").toLowerCase().includes(q));
+
+      const container = document.getElementById("matrixContainer");
+      if (!subs.length) {
+        container.innerHTML = `<div class="empty-state">لا يوجد مشتركين لعرضهم في الجدول.</div>`;
+        return;
+      }
+
+      const monthNames = ["ش1", "ش2", "ش3", "ش4", "ش5", "ش6", "ش7", "ش8", "ش9", "ش10", "ش11", "ش12"];
+      let html = `<table class="matrix-table"><thead><tr><th class="matrix-sticky-col">المشترك</th>`;
+      monthNames.forEach((m, idx) => {
+        html += `<th>${m}<div style="font-size:10px; color:var(--text-muted);">${idx + 1}</div></th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      subs.forEach(s => {
+        const pkg = getPackageById(s.packageId);
+        html += `<tr><td class="matrix-sticky-col"><div style="font-weight:800;">${escapeHtml(s.name)}</div><div style="font-size:11px; color:var(--text-muted);">${fmtNum(pkg.price)} د.ع</div></td>`;
+        for (let m = 1; m <= 12; m++) {
+          const ym = `${year}-${String(m).padStart(2, "0")}`;
+          const state = (s.months && s.months[ym]) || "off";
+          const cls = state === "paid" ? "cell-paid" : state === "due" ? "cell-due" : "cell-off";
+          const sym = state === "paid" ? "✓" : state === "due" ? "●" : "✕";
+          html += `<td><button class="cell-btn ${cls}" onclick="cycleMonthCell('${s.id}', '${ym}')">${sym}</button></td>`;
+        }
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table>`;
+      container.innerHTML = html;
+    }
+
+    function cycleMonthCell(subId, ym) {
+      const idx = appState.subscribers.findIndex(x => x.id === subId);
+      if (idx === -1) return;
+      const s = appState.subscribers[idx];
+      if (!s.months) s.months = {};
+      const cur = s.months[ym] || "off";
+      const next = cur === "off" ? "paid" : cur === "paid" ? "due" : "off";
+      if (next === "off") delete s.months[ym];
+      else s.months[ym] = next;
+
+      saveState();
+      const label = next === "paid" ? "مدفوع ✓" : next === "due" ? "مفعّل / دين ●" : "غير مفعّل ✕";
+      showToast(`${s.name} (${ym}): ${label}`);
+    }
+
+    // ==========================================
+    // 8. Finance & Accounting Reports
+    // ==========================================
+    function renderFinance() {
+      document.getElementById("companyBalanceDisplay").textContent = fmtIQD(appState.companyBalance);
+
+      const curMonth = getLocalDateStr().slice(0, 7);
+      let cashIn = 0, cardIn = 0, monthCost = 0, monthExpenses = 0;
+
+      appState.transactions.forEach(tx => {
+        if (tx.type === "activation") {
+          const aMonth = tx.actMonth || (tx.actDate || tx.date || "").slice(0, 7);
+          const pMonth = tx.payMonth || (tx.payDate || "").slice(0, 7);
+          if (aMonth === curMonth) {
+            monthCost += Number(tx.cost || 0);
+          }
+          if (pMonth === curMonth) {
+            if (tx.payMethod === "paid_cash") cashIn += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") cardIn += Number(tx.revenue || 0);
+          }
+        } else if (tx.type === "debt_paid") {
+          const pMonth = tx.payMonth || (tx.payDate || tx.date || "").slice(0, 7);
+          if (pMonth === curMonth) {
+            if (tx.payMethod === "paid_cash") cashIn += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") cardIn += Number(tx.revenue || 0);
+          }
+        } else if (tx.type === "expense") {
+          const eMonth = (tx.date || tx.month || "").slice(0, 7);
+          if (eMonth === curMonth) {
+            monthExpenses += Number(tx.amount || 0);
+          }
+        }
+      });
+
+      const totalCollected = cashIn + cardIn;
+      const netProfit = totalCollected - monthCost - monthExpenses;
+
+      const unpaidSubs = appState.subscribers.filter(s => s.paymentStatus === "unpaid");
+      const unpaidTotal = unpaidSubs.reduce((acc, s) => acc + Number(s.debtAmount || getPackageById(s.packageId).price || 0), 0);
+
+      document.getElementById("financeStatsGrid").innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">مقبوضات الصندوق (${curMonth})</div>
+          <div class="stat-value" style="color:var(--primary-text);">${fmtIQD(totalCollected)}</div>
+          <div class="stat-sub">كاش: ${fmtNum(cashIn)} | ماستر: ${fmtNum(cardIn)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">صافي أرباح الشهر</div>
+          <div class="stat-value" style="color:var(--success);">${fmtIQD(netProfit)}</div>
+          <div class="stat-sub">كلفة الشركة: ${fmtNum(monthCost)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">ديون غير محصّلة (●)</div>
+          <div class="stat-value" style="color:var(--warning);">${fmtIQD(unpaidTotal)}</div>
+          <div class="stat-sub">${unpaidSubs.length} مشترك</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">مصاريف إضافية</div>
+          <div class="stat-value" style="color:var(--danger);">${fmtIQD(monthExpenses)}</div>
+          <div class="stat-sub">لهذا الشهر (${curMonth})</div>
+        </div>
+      `;
+
+      const unpaidCard = document.getElementById("unpaidCard");
+      if (unpaidSubs.length) {
+        unpaidCard.style.display = "block";
+        document.getElementById("unpaidCountBadge").textContent = unpaidSubs.length;
+        document.getElementById("unpaidList").innerHTML = unpaidSubs.map(s => {
+          const pkg = getPackageById(s.packageId);
+          const debtVal = Number(s.debtAmount || pkg.price);
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800;">${escapeHtml(s.name)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${pkg.name} — الدين: <strong>${fmtIQD(debtVal)}</strong></div>
+              </div>
+              <button class="btn btn-success btn-sm" onclick="openSettleModal('${s.id}')">💵 تسديد</button>
+            </div>
+          `;
+        }).join("");
+      } else {
+        unpaidCard.style.display = "none";
+      }
+
+      const txList = document.getElementById("transactionsList");
+      const recent = appState.transactions.slice(0, 50);
+      if (!recent.length) {
+        txList.innerHTML = `<div class="empty-state" style="padding:20px;">لا توجد حركات مالية مسجلة بعد.</div>`;
+        return;
+      }
+
+      txList.innerHTML = recent.map(tx => {
+        if (tx.type === "topup") {
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800; color:var(--primary-text);">+ ${escapeHtml(tx.note)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${tx.date} • بواسطة: ${escapeHtml(tx.by || "")}</div>
+              </div>
+              <div style="font-weight:800; color:var(--primary-text);">+${fmtNum(tx.amount)}</div>
+            </div>
+          `;
+        }
+        if (tx.type === "expense") {
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800; color:var(--danger);">- ${escapeHtml(tx.note)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">${tx.date} • بواسطة: ${escapeHtml(tx.by || "")}</div>
+              </div>
+              <div style="font-weight:800; color:var(--danger);">-${fmtNum(tx.amount)}</div>
+            </div>
+          `;
+        }
+        if (tx.type === "debt_paid") {
+          return `
+            <div class="tx-item">
+              <div>
+                <div style="font-weight:800; color:var(--success);">تسديد دين: ${escapeHtml(tx.subName)}</div>
+                <div style="font-size:12px; color:var(--text-muted);">تاريخ الدفع: <strong>${tx.payDate || tx.date}</strong> • ${tx.payMethod === "paid_card" ? "ماستركارد" : "كاش"} • ${escapeHtml(tx.by || "")}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-weight:800; color:var(--success);">+${fmtNum(tx.revenue)}</span>
+                <button class="btn btn-secondary btn-xs" onclick="openReceiptModal('${tx.id}')">🧾</button>
+              </div>
+            </div>
+          `;
+        }
+        return `
+          <div class="tx-item">
+            <div>
+              <div style="font-weight:800;">تفعيل: ${escapeHtml(tx.subName)}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">
+                تفعيل: ${tx.actDate || tx.date} ${tx.payDate ? `| دفع: <strong>${tx.payDate}</strong>` : "| <strong>آجل/دين</strong>"} • ${escapeHtml(tx.by || "")}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <div style="text-align:left;">
+                <div style="font-weight:800; color:var(--success);">+${fmtNum(tx.revenue)}</div>
+                <div style="font-size:11px; color:var(--danger);">كلفة: -${fmtNum(tx.cost)}</div>
+              </div>
+              <button class="btn btn-secondary btn-xs" onclick="openReceiptModal('${tx.id}')">🧾</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleReportMode() {
+      const mode = document.getElementById("reportPeriodMode").value;
+      document.getElementById("reportMonthBox").style.display = mode === "month" ? "block" : "none";
+      document.getElementById("reportRangeBox").style.display = mode === "range" ? "grid" : "none";
+      if (mode === "range") {
+        const today = getLocalDateStr();
+        if (!document.getElementById("reportFromDate").value) document.getElementById("reportFromDate").value = today.slice(0, 8) + "01";
+        if (!document.getElementById("reportToDate").value) document.getElementById("reportToDate").value = today;
+      }
+      renderReports();
+    }
+
+    function isDateInReportPeriod(dateStr) {
+      if (!dateStr) return false;
+      const mode = document.getElementById("reportPeriodMode").value;
+      if (mode === "today") {
+        return dateStr === getLocalDateStr();
+      }
+      if (mode === "range") {
+        const from = document.getElementById("reportFromDate").value || "0000-01-01";
+        const to = document.getElementById("reportToDate").value || "9999-12-31";
+        return dateStr >= from && dateStr <= to;
+      }
+      const selMonth = document.getElementById("reportMonthInput").value || getLocalDateStr().slice(0, 7);
+      return dateStr.slice(0, 7) === selMonth;
+    }
+
+    function getReportPeriodLabel() {
+      const mode = document.getElementById("reportPeriodMode").value;
+      if (mode === "today") return `اليوم (${getLocalDateStr()})`;
+      if (mode === "range") {
+        const from = document.getElementById("reportFromDate").value;
+        const to = document.getElementById("reportToDate").value;
+        return `من ${from} إلى ${to}`;
+      }
+      return `شهر ${document.getElementById("reportMonthInput").value || getLocalDateStr().slice(0, 7)}`;
+    }
+
+    function renderReports() {
+      const mInput = document.getElementById("reportMonthInput");
+      if (!mInput.value) mInput.value = getLocalDateStr().slice(0, 7);
+
+      let activationsCount = 0, cashTotal = 0, cardTotal = 0, costTotal = 0, expenseTotal = 0;
+      const pkgCounts = {};
+      appState.packages.forEach(p => pkgCounts[p.name] = 0);
+      const periodPayments = [];
+
+      appState.transactions.forEach(tx => {
+        if (tx.type === "activation") {
+          const aDate = tx.actDate || tx.date;
+          const pDate = tx.payDate || (tx.payMethod !== "unpaid" ? aDate : "");
+          if (isDateInReportPeriod(aDate)) {
+            activationsCount++;
+            costTotal += Number(tx.cost || 0);
+            if (pkgCounts[tx.pkgName] !== undefined) pkgCounts[tx.pkgName]++;
+          }
+          if (pDate && isDateInReportPeriod(pDate) && Number(tx.revenue || 0) > 0) {
+            if (tx.payMethod === "paid_cash") cashTotal += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") cardTotal += Number(tx.revenue || 0);
+            periodPayments.push({
+              receiptNo: tx.receiptNo || "-",
+              subName: tx.subName,
+              pkgName: tx.pkgName,
+              payDate: pDate,
+              actDate: aDate,
+              amount: Number(tx.revenue || 0),
+              method: tx.payMethod === "paid_card" ? "ماستركارد" : "كاش",
+              by: tx.by || ""
+            });
+          }
+        } else if (tx.type === "debt_paid") {
+          const pDate = tx.payDate || tx.date;
+          if (isDateInReportPeriod(pDate)) {
+            if (tx.payMethod === "paid_cash") cashTotal += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") cardTotal += Number(tx.revenue || 0);
+            periodPayments.push({
+              receiptNo: tx.receiptNo || "-",
+              subName: tx.subName + " (تسديد دين)",
+              pkgName: tx.pkgName,
+              payDate: pDate,
+              actDate: tx.actDate || "-",
+              amount: Number(tx.revenue || 0),
+              method: tx.payMethod === "paid_card" ? "ماستركارد" : "كاش",
+              by: tx.by || ""
+            });
+          }
+        } else if (tx.type === "expense") {
+          if (isDateInReportPeriod(tx.date)) {
+            expenseTotal += Number(tx.amount || 0);
+          }
+        }
+      });
+
+      const totalRev = cashTotal + cardTotal;
+      const netProfit = totalRev - costTotal - expenseTotal;
+      const unpaidSubs = appState.subscribers.filter(s => s.paymentStatus === "unpaid");
+      const totalDebts = unpaidSubs.reduce((sum, s) => sum + Number(s.debtAmount || getPackageById(s.packageId).price || 0), 0);
+
+      document.getElementById("reportContent").innerHTML = `
+        <div class="summary-box">
+          <div class="summary-row"><span>الفترة المحاسبية:</span><strong>${getReportPeriodLabel()}</strong></div>
+          <div class="summary-row"><span>إجمالي المشتركين المسجلين:</span><strong>${appState.subscribers.length} مشترك</strong></div>
+          <div class="summary-row"><span>عدد التفعيلات في الفترة:</span><strong>${activationsCount} تفعيل</strong></div>
+          <div class="summary-row"><span>المقبوضات كاش (حسب تاريخ الدفع):</span><span>${fmtIQD(cashTotal)}</span></div>
+          <div class="summary-row"><span>المقبوضات ماستركارد:</span><span>${fmtIQD(cardTotal)}</span></div>
+          <div class="summary-row"><span>إجمالي المقبوضات الفعلية:</span><strong>${fmtIQD(totalRev)}</strong></div>
+          <div class="summary-row"><span>كلفة الشركة للتفعيلات:</span><span style="color:var(--danger);">- ${fmtIQD(costTotal)}</span></div>
+          <div class="summary-row"><span>المصاريف الإضافية:</span><span style="color:var(--danger);">- ${fmtIQD(expenseTotal)}</span></div>
+          <div class="summary-row"><span>صافي الربح المحقق:</span><strong style="color:var(--success);">${fmtIQD(netProfit)}</strong></div>
+        </div>
+
+        <div class="summary-box" style="margin-top:8px;">
+          <div class="summary-row"><span>الديون المتبقية بذمة المشتركين حالياً:</span><strong style="color:var(--warning);">${fmtIQD(totalDebts)} (${unpaidSubs.length})</strong></div>
+          <div class="summary-row"><span>رصيد الشركة الحالي المتبقي:</span><strong>${fmtIQD(appState.companyBalance)}</strong></div>
+        </div>
+
+        <div style="font-weight:800; font-size:13.5px; margin:12px 0 6px;">توزيع التفعيلات حسب الباقة:</div>
+        <div class="summary-box">
+          ${Object.entries(pkgCounts).map(([name, cnt]) => `
+            <div class="summary-row"><span>${name}:</span><strong>${cnt} تفعيل</strong></div>
+          `).join("")}
+        </div>
+
+        <div style="font-weight:800; font-size:13.5px; margin:12px 0 6px;">كشف المقبوضات التفصيلي (${periodPayments.length} دفعة):</div>
+        ${periodPayments.length ? `
+          <div class="ledger-wrap">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>الوصل</th>
+                  <th>المشترك</th>
+                  <th>تاريخ الدفع</th>
+                  <th>تاريخ التفعيل</th>
+                  <th>المبلغ</th>
+                  <th>الطريقة</th>
+                  <th>المستلم</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${periodPayments.map(p => `
+                  <tr>
+                    <td dir="ltr">${escapeHtml(p.receiptNo)}</td>
+                    <td><strong>${escapeHtml(p.subName)}</strong></td>
+                    <td>${p.payDate}</td>
+                    <td>${p.actDate}</td>
+                    <td style="color:var(--success); font-weight:800;">${fmtNum(p.amount)}</td>
+                    <td>${p.method}</td>
+                    <td>${escapeHtml(p.by)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div style="font-size:12.5px; color:var(--text-muted); padding:8px 0;">لا توجد دفعات مسجلة ضمن هذه الفترة.</div>`}
+      `;
+    }
+
+    function copyReportSummary() {
+      let activations = 0, cash = 0, card = 0, cost = 0, exp = 0;
+      appState.transactions.forEach(tx => {
+        if (tx.type === "activation") {
+          const aDate = tx.actDate || tx.date;
+          const pDate = tx.payDate || (tx.payMethod !== "unpaid" ? aDate : "");
+          if (isDateInReportPeriod(aDate)) {
+            activations++;
+            cost += Number(tx.cost || 0);
+          }
+          if (pDate && isDateInReportPeriod(pDate)) {
+            if (tx.payMethod === "paid_cash") cash += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") card += Number(tx.revenue || 0);
+          }
+        } else if (tx.type === "debt_paid") {
+          const pDate = tx.payDate || tx.date;
+          if (isDateInReportPeriod(pDate)) {
+            if (tx.payMethod === "paid_cash") cash += Number(tx.revenue || 0);
+            if (tx.payMethod === "paid_card") card += Number(tx.revenue || 0);
+          }
+        } else if (tx.type === "expense") {
+          if (isDateInReportPeriod(tx.date)) exp += Number(tx.amount || 0);
+        }
+      });
+      const rev = cash + card;
+      const text = [
+        `📊 تقرير برج إنترنت الأمين (${getReportPeriodLabel()})`,
+        `• عدد التفعيلات: ${activations}`,
+        `• مقبوضات كاش: ${fmtIQD(cash)}`,
+        `• مقبوضات ماستركارد: ${fmtIQD(card)}`,
+        `• إجمالي المقبوضات: ${fmtIQD(rev)}`,
+        `• كلفة الشركة: ${fmtIQD(cost)}`,
+        `• المصاريف الإضافية: ${fmtIQD(exp)}`,
+        `• صافي الربح: ${fmtIQD(rev - cost - exp)}`,
+        `• رصيد الشركة الحالي: ${fmtIQD(appState.companyBalance)}`
+      ].join("\n");
+      copyText(text, "ملخص التقرير");
+    }
+
+    // ==========================================
+    // 9. Settings & Backup
+    // ==========================================
+    function renderSettings() {
+      updateUserLabels();
+      document.getElementById("suffixInput").value = appState.pppoeSuffix || "@fkz81";
+      document.getElementById("packagesSettingsList").innerHTML = appState.packages.map((p, idx) => `
+        <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr auto; gap:6px; align-items:end; margin-bottom:8px;">
+          <div>
+            <div style="font-size:11px; color:var(--text-muted);">اسم الباقة</div>
+            <input type="text" class="input" style="padding:7px;" id="pkgName_${idx}" value="${escapeHtml(p.name)}" />
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-muted);">سعر البيع</div>
+            <input type="number" class="input" style="padding:7px;" id="pkgPrice_${idx}" value="${p.price}" />
+          </div>
+          <div>
+            <div style="font-size:11px; color:var(--text-muted);">كلفة الشركة</div>
+            <input type="number" class="input" style="padding:7px;" id="pkgCost_${idx}" value="${p.cost}" />
+          </div>
+          ${appState.packages.length > 1 ? `<button class="btn btn-danger btn-xs" style="height:35px;" onclick="removePackageRow(${idx})">✕</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function addPackageRow() {
+      appState.packages.push({
+        id: "pkg_" + Date.now(),
+        name: "باقة جديدة",
+        price: 60000,
+        cost: 35000
+      });
+      renderSettings();
+    }
+
+    function removePackageRow(idx) {
+      if (appState.packages.length <= 1) return;
+      appState.packages.splice(idx, 1);
+      renderSettings();
+    }
+
+    function savePackageSettings() {
+      appState.packages.forEach((p, idx) => {
+        const nm = document.getElementById(`pkgName_${idx}`).value.trim();
+        const pr = Number(document.getElementById(`pkgPrice_${idx}`).value || p.price);
+        const co = Number(document.getElementById(`pkgCost_${idx}`).value || p.cost);
+        p.price = pr;
+        p.cost = co;
+        p.name = nm || `باقة ${fmtNum(pr)}`;
+      });
+      saveState();
+      showToast("تم حفظ إعدادات الباقات ✓");
+    }
+
+    function saveSuffixSetting() {
+      let val = document.getElementById("suffixInput").value.trim();
+      if (!val) return;
+      if (!val.startsWith("@")) val = "@" + val;
+      appState.pppoeSuffix = val;
+      saveState();
+      showToast("تم حفظ اللاحقة ✓");
+    }
+
+    function exportBackup() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `al-ameen-backup-${getLocalDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل النسخة الاحتياطية ✓");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported.subscribers)) throw new Error("Invalid file");
+          appState = normalizeState({ ...appState, ...imported });
+          saveState();
+          showToast("تمت استعادة النسخة الاحتياطية ومزامنتها ✓");
+        } catch (err) {
+          showToast("ملف النسخة الاحتياطية غير صالح");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/`/g, "\\`");
+    }
+
+    function renderAll() {
+      renderSubscribers();
+      if (document.getElementById("view-grid").classList.contains("active")) renderGrid();
+      if (document.getElementById("view-finance").classList.contains("active")) renderFinance();
+      if (document.getElementById("view-reports").classList.contains("active")) renderReports();
+      if (document.getElementById("view-settings").classList.contains("active")) renderSettings();
+    }
+
+    // ==========================================
+    // 10. Boot App
+    // ==========================================
+    (function init() {
+      if (localStorage.getItem(THEME_KEY) === "dark") {
+        document.body.classList.add("dark");
+        document.getElementById("themeBtn").textContent = "☀️";
+      }
+      loadLocalState();
+      initGridYears();
+      updateUserLabels();
+      renderAll();
+      initFirebase();
+
+      if (!localStorage.getItem(USER_KEY)) {
+        openUserModal();
+      }
+    })();
+  </script>
+</body>
+</html>

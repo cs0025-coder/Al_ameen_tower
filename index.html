@@ -32,6 +32,8 @@
       --danger-bg: #fee2e2;
       --info: #2563eb;
       --info-bg: #dbeafe;
+      --purple: #7c3aed;
+      --purple-bg: #ede9fe;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
       --radius: 16px;
     }
@@ -55,6 +57,8 @@
       --danger-bg: rgba(239, 68, 68, 0.16);
       --info: #60a5fa;
       --info-bg: rgba(96, 165, 250, 0.16);
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.16);
       --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
 
@@ -171,6 +175,22 @@
     .view { display: none; }
     .view.active { display: block; }
 
+    /* Alert Banner */
+    .alert-banner {
+      background: var(--danger-bg);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      color: var(--danger);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
     /* Cards & Controls */
     .card {
       background: var(--surface);
@@ -179,6 +199,11 @@
       padding: 14px;
       margin-bottom: 12px;
       box-shadow: var(--shadow);
+    }
+
+    .card-accumulated {
+      border: 1.5px solid rgba(220, 38, 38, 0.45);
+      background: linear-gradient(to left, rgba(220, 38, 38, 0.04), var(--surface) 35%);
     }
 
     .card-header {
@@ -214,6 +239,7 @@
     .btn-danger { background: var(--danger-bg); color: var(--danger); }
     .btn-success { background: var(--success); color: #fff; }
     .btn-warning { background: var(--warning-bg); color: var(--warning); }
+    .btn-purple { background: var(--purple); color: #fff; }
     .btn-sm { padding: 6px 10px; font-size: 12.5px; border-radius: 10px; }
     .btn-xs { padding: 4px 8px; font-size: 11.5px; border-radius: 8px; }
     .btn-block { width: 100%; }
@@ -265,6 +291,15 @@
       color: #fff;
       border-color: var(--primary);
     }
+    .chip.chip-danger-alert {
+      border-color: rgba(220, 38, 38, 0.4);
+      color: var(--danger);
+    }
+    .chip.chip-danger-alert.active {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
 
     /* Badges */
     .badge {
@@ -281,6 +316,7 @@
     .badge-warn { background: var(--warning-bg); color: var(--warning); }
     .badge-expired { background: var(--danger-bg); color: var(--danger); }
     .badge-info { background: var(--info-bg); color: var(--info); }
+    .badge-purple { background: var(--purple-bg); color: var(--purple); }
 
     /* Subscriber Card */
     .sub-top {
@@ -311,9 +347,13 @@
       margin-bottom: 6px;
     }
     .sub-actions {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr;
-      gap: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .sub-actions .btn {
+      flex: 1;
+      min-width: 110px;
     }
 
     /* Stats Grid */
@@ -369,6 +409,44 @@
       cursor: pointer;
     }
 
+    /* Standalone Fiber (الضوئي) Extra Card */
+    .fiber-card {
+      background: var(--surface);
+      border: 1.5px solid rgba(124, 58, 237, 0.35);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .fiber-header-strip {
+      background: linear-gradient(135deg, #6d28d9, #4c1d95);
+      color: #fff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .fiber-seg-tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .fiber-seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .fiber-seg-btn.active {
+      background: #fff;
+      color: #4c1d95;
+    }
+
     /* 12-Month Matrix Table */
     .matrix-wrap {
       overflow-x: auto;
@@ -402,8 +480,8 @@
       z-index: 3;
       text-align: right !important;
       padding-right: 10px !important;
-      min-width: 155px;
-      max-width: 175px;
+      min-width: 165px;
+      max-width: 190px;
       border-left: 2px solid var(--border) !important;
     }
     .matrix-table th.matrix-sticky-col {
@@ -413,7 +491,11 @@
     .matrix-row-debt td {
       background: rgba(245, 158, 11, 0.06);
     }
-    .matrix-row-debt td.matrix-sticky-col {
+    .matrix-row-accumulated td {
+      background: rgba(220, 38, 38, 0.08);
+    }
+    .matrix-row-debt td.matrix-sticky-col,
+    .matrix-row-accumulated td.matrix-sticky-col {
       background: var(--surface);
     }
     .cell-btn {
@@ -428,10 +510,45 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.1s;
     }
+    .cell-btn:active { transform: scale(0.92); }
     .cell-paid { background: var(--success-bg); color: var(--success); border-color: rgba(22, 163, 74, 0.35); }
     .cell-due { background: var(--warning-bg); color: var(--warning); border-color: rgba(217, 119, 6, 0.35); }
     .cell-off { background: var(--surface-2); color: var(--text-muted); }
+
+    /* Grid Modal Option Cards */
+    .grid-choice-btn {
+      width: 100%;
+      text-align: right;
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .grid-choice-btn.selected-paid {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .grid-choice-btn.selected-due {
+      border-color: var(--warning);
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+    .grid-choice-btn.selected-off {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
 
     /* Report Ledger Table */
     .ledger-wrap {
@@ -553,7 +670,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.62);
       z-index: 60;
       display: none;
       align-items: flex-end;
@@ -655,6 +772,14 @@
     }
     .tx-item:last-child { border-bottom: none; }
 
+    /* Audit Log Item */
+    .audit-item {
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .audit-item:last-child { border-bottom: none; }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -714,10 +839,12 @@
 
     <!-- TAB 0: DASHBOARD -->
     <section id="view-dashboard" class="view active">
+      <div id="dashLowBalanceAlert" style="display:none;"></div>
+
       <div class="balance-card" style="margin-bottom:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <div>
-            <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
+            <div class="balance-label">رأس المال الأصلي للبرج (رصيد الشركة للتفعيل)</div>
             <div class="balance-amount" id="dashCompanyBalance" style="margin-bottom:4px;">0 د.ع</div>
           </div>
           <button class="btn-glass" onclick="openSubModal()">+ مشترك جديد</button>
@@ -726,6 +853,14 @@
       </div>
 
       <div class="stats-grid" id="dashKpiGrid"></div>
+
+      <div class="card" id="dashAccumulatedCard" style="display:none; border-color:rgba(220,38,38,0.4);">
+        <div class="card-header">
+          <h3 class="card-title" style="color:var(--danger);">⚠️ تنبيه تراكم ديون (شهرين فأكثر)</h3>
+          <span class="badge badge-expired" id="dashAccumulatedBadge">0</span>
+        </div>
+        <div id="dashAccumulatedList"></div>
+      </div>
 
       <div class="card">
         <div class="card-header">
@@ -816,20 +951,24 @@
           <input type="search" id="gridSearchInput" class="input" style="flex:1; min-width:180px;" placeholder="بحث سريع في الجدول..." oninput="renderGrid()" />
           <div style="display:flex; gap:6px; font-size:12px; font-weight:700;">
             <span class="badge badge-active">✓ مدفوع</span>
-            <span class="badge badge-warn">● دين (نقص)</span>
+            <span class="badge badge-warn">● دين</span>
             <span class="badge" style="background:var(--surface-2); border:1px solid var(--border);">✕ غير مفعّل</span>
           </div>
         </div>
         <div class="summary-box" id="gridShortageSummary" style="margin:0 0 10px; padding:9px 12px;"></div>
-        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">اضغط على أي مربع شهر للتبديل (✕ ← ✓ ← ●). عند اختيار <strong>● مفعّل ومديون</strong> يُسجّل نقص ودين تلقائياً على المشترك.</p>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">
+          اضغط على أي مربع شهر لفتح <strong>نافذة التأكيد</strong> وتحديد الحالة (مدفوع / دين / غير مفعّل). كل تغيير ينعكس فوراً بصفحة المشترك والمالية.
+        </p>
         <div class="matrix-wrap" id="matrixContainer"></div>
       </div>
     </section>
 
     <!-- TAB 4: FINANCE -->
     <section id="view-finance" class="view">
+      <div id="finLowBalanceAlert" style="display:none;"></div>
+
       <div class="balance-card">
-        <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
+        <div class="balance-label">رأس المال الأصلي للبرج (رصيد الشركة المتوفر للتفعيل)</div>
         <div class="balance-amount" id="companyBalanceDisplay">0 د.ع</div>
         <div class="balance-actions">
           <button class="btn-glass" onclick="openTopupModal(100000)">+ 100,000 د.ع</button>
@@ -841,10 +980,40 @@
 
       <div class="stats-grid" id="financeStatsGrid"></div>
 
+      <!-- STANDALONE EXTRA CARD: الضوئي (External Source, Does NOT affect Tower Reports) -->
+      <div class="fiber-card">
+        <div class="fiber-header-strip">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+            <div>
+              <div style="font-weight:900; font-size:15px;">⚡ حاسبة الضوئي الإضافية</div>
+              <div style="font-size:11.5px; opacity:0.88;">مصدر خارجي مستقل لتقليل رأس المال المطلوب من جيبك (لا يؤثر على تقارير البرج)</div>
+            </div>
+            <div class="fiber-seg-tabs">
+              <button class="fiber-seg-btn active" id="fiberPeriod_month" onclick="setFiberPeriod('month')">شهري</button>
+              <button class="fiber-seg-btn" id="fiberPeriod_week" onclick="setFiberPeriod('week')">أسبوعي</button>
+              <button class="fiber-seg-btn" id="fiberPeriod_day" onclick="setFiberPeriod('day')">يومي</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fiberSummaryBox"></div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+          <button class="btn btn-purple btn-sm" style="flex:1;" onclick="openFiberIncomeModal()">+ إضافة وارد من الضوئي</button>
+          <button class="btn btn-secondary btn-sm" onclick="openFiberTargetModal()">⚙️ تحديد رأس المال المطلوب</button>
+          <button class="btn btn-secondary btn-sm" onclick="resetFiberCycle()" title="تصفير دفعات الضوئي">🔄 تصفير</button>
+        </div>
+
+        <div id="fiberEntriesList" style="margin-top:10px;"></div>
+      </div>
+
       <div class="card" id="unpaidCard" style="display:none;">
         <div class="card-header">
           <h3 class="card-title">ديون ونواقص بانتظار التسديد (●)</h3>
-          <span class="badge badge-warn" id="unpaidCountBadge">0</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn btn-secondary btn-xs" onclick="copyCollectionList()">📋 نسخ قائمة التحصيل</button>
+            <span class="badge badge-warn" id="unpaidCountBadge">0</span>
+          </div>
         </div>
         <div id="unpaidList"></div>
       </div>
@@ -862,7 +1031,7 @@
     <section id="view-reports" class="view">
       <div class="card">
         <div class="card-header">
-          <h2 class="card-title">التقارير المحاسبية</h2>
+          <h2 class="card-title">التقارير المحاسبية للبرج</h2>
           <select id="reportPeriodMode" class="select" style="width:auto;" onchange="toggleReportMode()">
             <option value="month">تقرير شهري</option>
             <option value="today">تقرير اليوم</option>
@@ -918,12 +1087,35 @@
 
       <div class="card">
         <div class="card-header">
+          <h3 class="card-title">تنبيه انخفاض رصيد الشركة</h3>
+        </div>
+        <div class="form-label">أرسل تنبيهاً عندما يقل رأس المال الأصلي للبرج عن (د.ع):</div>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="lowBalanceThresholdInput" class="input" placeholder="60000" />
+          <button class="btn btn-primary btn-sm" onclick="saveLowBalanceSetting()">حفظ</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
           <h3 class="card-title">لاحقة PPPoE الثابتة</h3>
         </div>
         <div style="display:flex; gap:8px;">
           <input type="text" id="suffixInput" class="input" style="direction:ltr; text-align:left;" />
           <button class="btn btn-primary btn-sm" onclick="saveSuffixSetting()">حفظ</button>
         </div>
+      </div>
+
+      <!-- AUDIT LOG CARD (Addition #5) -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🛡️ سجل رقابة التعديلات والحذف</h3>
+          <span class="badge badge-info" id="auditCountBadge">0</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 8px;">
+          يسجل تلقائياً أي تعديل على الديون، تغيير في جدول الـ 12 شهر، حذف مشترك، أو تعديل الأسعار مع اسم الشخص والوقت.
+        </p>
+        <div id="auditLogsList" style="max-height:260px; overflow-y:auto;"></div>
       </div>
 
       <div class="card">
@@ -981,12 +1173,84 @@
         <h3>مرحباً بك في نظام برج الأمين</h3>
       </div>
       <p style="font-size:13.5px; color:var(--text-muted); margin-top:0;">
-        اكتب اسمك ليظهر بجانب التفعيلات والوصولات والحركات المالية التي تسجلها من هذا الموبايل:
+        اكتب اسمك ليظهر بجانب التفعيلات والوصولات والحركات المالية وسجل الرقابة:
       </p>
       <div class="form-group">
         <input type="text" id="userNameInput" class="input" placeholder="مثال: سجاد، منتظر، علي..." />
       </div>
       <button class="btn btn-primary btn-block" onclick="saveUserName()">حفظ والمتابعة</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 12-Month Grid Cell Confirmation (Prevents Accidental Taps) -->
+  <div class="modal-backdrop" id="gridCellModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="gridModalTitle">تأكيد حالة الشهر</h3>
+        <button class="icon-btn" onclick="closeModal('gridCellModal')">✕</button>
+      </div>
+      <input type="hidden" id="gridModalSubId" />
+      <input type="hidden" id="gridModalYm" />
+      <input type="hidden" id="gridModalSelectedState" />
+
+      <div class="summary-box" id="gridModalInfoBox" style="margin-top:0;"></div>
+
+      <div class="form-label">اختر الحالة المطلوبة لهذا الشهر:</div>
+
+      <button type="button" class="grid-choice-btn" id="gridChoice_paid" onclick="selectGridChoice('paid')">
+        <span>✓ مفعّل ومدفوع</span>
+        <span style="font-size:12px;">يُحسب كدفعة مستلمة</span>
+      </button>
+
+      <button type="button" class="grid-choice-btn" id="gridChoice_due" onclick="selectGridChoice('due')">
+        <span>● مفعّل ودين (آجل)</span>
+        <span style="font-size:12px;">يُضاف كدين بصفحة المشترك</span>
+      </button>
+
+      <button type="button" class="grid-choice-btn" id="gridChoice_off" onclick="selectGridChoice('off')">
+        <span>✕ غير مفعّل</span>
+        <span style="font-size:12px;">إلغاء الشهر وحذف دينه إن وجد</span>
+      </button>
+
+      <!-- Options for PAID -->
+      <div id="gridPaidOptions" style="display:none; margin-top:10px; padding:10px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <div class="form-row-2" style="margin-bottom:0;">
+          <div>
+            <label class="form-label">طريقة الدفع</label>
+            <select id="gridPayMethodSelect" class="select">
+              <option value="paid_cash">كاش (نقدي)</option>
+              <option value="paid_card">ماستركارد / إلكتروني</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">تاريخ الدفع</label>
+            <input type="date" id="gridPayDateInput" class="input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Options for DUE -->
+      <div id="gridDueOptions" style="display:none; margin-top:10px; padding:10px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border);">
+        <label class="form-label">مبلغ الدين لهذا الشهر (د.ع)</label>
+        <input type="number" id="gridDueAmountInput" class="input" />
+      </div>
+
+      <!-- Accounting checkboxes for PAID or DUE -->
+      <div id="gridAccountingOptions" style="display:none; margin-top:10px; padding:10px; background:var(--surface-2); border-radius:12px; border:1px solid var(--border); font-size:12.5px;">
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-weight:700;">
+          <input type="checkbox" id="gridDeductCompanyCheck" />
+          <span id="gridDeductCompanyLabel">خصم كلفة الباقة من رأس المال الأصلي للبرج</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; color:var(--text-muted);">
+          <input type="checkbox" id="gridRecordLedgerCheck" checked />
+          <span>تسجيل الحركة في المالية والتقارير وإصدار وصل</span>
+        </label>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:8px; margin-top:14px;">
+        <button class="btn btn-primary" onclick="confirmGridCellChange()">✓ تأكيد وحفظ التغيير</button>
+        <button class="btn btn-secondary" onclick="closeModal('gridCellModal')">إلغاء</button>
+      </div>
     </div>
   </div>
 
@@ -1054,8 +1318,8 @@
       </div>
 
       <div id="subDebtEditWrapper" class="form-group" style="display:none;">
-        <label class="form-label">إجمالي الدين المسجل على المشترك (د.ع) — يمكن زيادته فوق الاشتراك</label>
-        <input type="number" id="subDebtAmountInput" class="input" placeholder="40000" />
+        <label class="form-label">إجمالي الدين المسجل على المشترك (د.ع)</label>
+        <input type="number" id="subDebtAmountInput" class="input" placeholder="35000" />
       </div>
 
       <div id="newSubFinanceOption" style="margin-bottom:12px; background:var(--surface-2); padding:10px; border-radius:12px; border:1px solid var(--border); font-size:12.5px;">
@@ -1065,7 +1329,7 @@
         </label>
         <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:6px; color:var(--text-muted);">
           <input type="checkbox" id="subDeductCompanyCheck" />
-          <span>خصم كلفة الباقة من رصيد الشركة الحالي أيضاً</span>
+          <span>خصم كلفة الباقة من رأس المال الأصلي للبرج أيضاً</span>
         </label>
       </div>
 
@@ -1100,6 +1364,9 @@
         <button class="icon-btn" onclick="closeModal('activateModal')">✕</button>
       </div>
       <input type="hidden" id="actSubId" />
+
+      <div id="actLowBalWarning" style="display:none;"></div>
+      <div id="actAccumulatedAlert" style="display:none;"></div>
 
       <div class="form-group">
         <label class="form-label">اختر الباقة</label>
@@ -1205,6 +1472,8 @@
       </div>
       <input type="hidden" id="settleSubId" />
 
+      <div id="settleBreakdownBox" class="summary-box" style="margin-top:0;"></div>
+
       <div class="form-row-2">
         <div>
           <label class="form-label">المبلغ المدفوع (د.ع) *</label>
@@ -1228,11 +1497,11 @@
     </div>
   </div>
 
-  <!-- MODAL: Receipt Viewer -->
+  <!-- MODAL: Receipt / Debt Notice / Statement Viewer -->
   <div class="modal-backdrop" id="receiptModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>وصل قبض / تفعيل اشتراك</h3>
+        <h3 id="receiptModalTitle">وصل قبض / إشعار</h3>
         <button class="icon-btn" onclick="closeModal('receiptModal')">✕</button>
       </div>
       <div id="receiptBody"></div>
@@ -1243,7 +1512,7 @@
   <div class="modal-backdrop" id="topupModal">
     <div class="modal">
       <div class="modal-head">
-        <h3>شحن رصيد الشركة</h3>
+        <h3>شحن رأس المال الأصلي للبرج</h3>
         <button class="icon-btn" onclick="closeModal('topupModal')">✕</button>
       </div>
       <div class="form-row-2">
@@ -1260,7 +1529,7 @@
         <label class="form-label">ملاحظة (اختياري)</label>
         <input type="text" id="topupNoteInput" class="input" placeholder="مثال: تحويل رصيد دفعة جديدة" />
       </div>
-      <button class="btn btn-primary btn-block" onclick="confirmTopup()">إضافة للرصيد</button>
+      <button class="btn btn-primary btn-block" onclick="confirmTopup()">إضافة لرأس المال</button>
     </div>
   </div>
 
@@ -1286,6 +1555,52 @@
         <input type="text" id="expenseNoteInput" class="input" placeholder="مثال: صيانة سكتور، كيبل، كهرباء..." />
       </div>
       <button class="btn btn-danger btn-block" onclick="confirmExpense()">حفظ المصروف</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Add Fiber (الضوئي) Extra Income -->
+  <div class="modal-backdrop" id="fiberIncomeModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>⚡ إضافة وارد من الضوئي</h3>
+        <button class="icon-btn" onclick="closeModal('fiberIncomeModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
+        هذا المبلغ يُطرح تلقائياً من رأس المال اللي تحتاجه من جيبك، ولا يؤثر على حسابات وأرباح البرج الأساسية.
+      </p>
+      <div class="form-row-2">
+        <div>
+          <label class="form-label">المبلغ الوارد من الضوئي (د.ع) *</label>
+          <input type="number" id="fiberAmountInput" class="input" placeholder="100000" />
+        </div>
+        <div>
+          <label class="form-label">التاريخ *</label>
+          <input type="date" id="fiberDateInput" class="input" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">ملاحظة (اختياري)</label>
+        <input type="text" id="fiberNoteInput" class="input" placeholder="مثال: وارد الضوئي لشهر 11" />
+      </div>
+      <button class="btn btn-purple btn-block" onclick="confirmAddFiberIncome()">✓ إضافة وتقليل رأس المال المطلوب</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Set Fiber Base Target Capital -->
+  <div class="modal-backdrop" id="fiberTargetModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>تحديد رأس المال الشهري المطلوب</h3>
+        <button class="icon-btn" onclick="closeModal('fiberTargetModal')">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--text-muted); margin-top:0;">
+        اتركه <strong>0</strong> ليتم حسابه تلقائياً من مجموع كلف اشتراكات المشتركين (19 / 21 / 29 ألف)، أو اكتب مبلغاً شهرياً ثابتاً (مثلاً 1,000,000).
+      </p>
+      <div class="form-group">
+        <label class="form-label">رأس المال الشهري الأساسي المطلوب (د.ع)</label>
+        <input type="number" id="fiberCustomMonthlyTargetInput" class="input" placeholder="0 (تلقائي حسب المشتركين)" />
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveFiberTargetSetting()">حفظ</button>
     </div>
   </div>
 
@@ -1317,28 +1632,41 @@
       subscribers: [],
       transactions: [],
       companyBalance: 0,
+      lowBalanceThreshold: 60000,
       receiptCounter: 1000,
       packages: JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
       pppoeSuffix: "@fkz81",
+      fiberEntries: [],
+      fiberCustomMonthlyTarget: 0,
+      auditLogs: [],
       updatedAt: 0,
       updatedBy: ""
     };
 
     let currentFilter = "all";
     let currentReceiptFilter = "all";
+    let fiberPeriodMode = "month";
     let db = null;
     let docRef = null;
     let isRemoteApplying = false;
     let actPayDateManuallyEdited = false;
 
     // ==========================================
-    // 2. Helpers (Dates, Numbers, Toast)
+    // 2. Helpers (Dates, Numbers, Toast, Audit)
     // ==========================================
     function getLocalDateStr(date = new Date()) {
       const y = date.getFullYear();
       const m = String(date.getMonth() + 1).padStart(2, "0");
       const d = String(date.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function getLocalDateTimeStr() {
+      const now = new Date();
+      const d = getLocalDateStr(now);
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      return `${d} ${hh}:${mm}`;
     }
 
     function addDays(dateStr, days) {
@@ -1375,12 +1703,26 @@
       return "REC-" + appState.receiptCounter;
     }
 
+    function addAuditLog(action, details) {
+      if (!Array.isArray(appState.auditLogs)) appState.auditLogs = [];
+      appState.auditLogs.unshift({
+        id: "aud_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        time: getLocalDateTimeStr(),
+        by: getUserName(),
+        action,
+        details
+      });
+      if (appState.auditLogs.length > 150) {
+        appState.auditLogs = appState.auditLogs.slice(0, 150);
+      }
+    }
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       el.classList.add("show");
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
     }
 
     function copyText(text, label = "النص") {
@@ -1403,16 +1745,82 @@
     }
 
     // ==========================================
-    // 3. Persistence & Firebase Realtime Sync
+    // 3. Persistence, Normalization & Firebase Sync
     // ==========================================
+    function reconcileSubscriberDebt(sub, packagesList) {
+      const pkgs = packagesList || appState.packages || DEFAULT_PACKAGES;
+      const pkg = pkgs.find(p => p.id === sub.packageId) || pkgs[0] || DEFAULT_PACKAGES[0];
+      if (!sub.months || typeof sub.months !== "object") sub.months = {};
+      if (!sub.monthDebts || typeof sub.monthDebts !== "object") sub.monthDebts = {};
+      sub.extraDebt = Math.max(0, Number(sub.extraDebt || 0));
+
+      // Ensure every "due" month in s.months has a positive value in s.monthDebts
+      Object.keys(sub.months).forEach(ym => {
+        if (sub.months[ym] === "due") {
+          if (!sub.monthDebts[ym] || Number(sub.monthDebts[ym]) <= 0) {
+            sub.monthDebts[ym] = Number(pkg.price);
+          }
+        } else {
+          delete sub.monthDebts[ym];
+        }
+      });
+
+      // Ensure every positive entry in s.monthDebts is marked "due" in s.months
+      Object.keys(sub.monthDebts).forEach(ym => {
+        const val = Number(sub.monthDebts[ym] || 0);
+        if (val > 0) {
+          sub.monthDebts[ym] = val;
+          sub.months[ym] = "due";
+        } else {
+          delete sub.monthDebts[ym];
+        }
+      });
+
+      let monthsSum = Object.values(sub.monthDebts).reduce((a, b) => a + Number(b || 0), 0);
+      const legacyDebt = Number(sub.debtAmount || 0);
+
+      // Migrate legacy debtAmount if monthDebts & extraDebt are empty
+      if (monthsSum === 0 && sub.extraDebt === 0 && (sub.paymentStatus === "unpaid" || legacyDebt > 0)) {
+        const targetDebt = legacyDebt > 0 ? legacyDebt : Number(pkg.price);
+        const refYm = (sub.lastActivationDate || sub.expiryDate || getLocalDateStr()).slice(0, 7);
+        if (targetDebt >= Number(pkg.price)) {
+          sub.months[refYm] = "due";
+          sub.monthDebts[refYm] = Number(pkg.price);
+          sub.extraDebt = Math.max(0, targetDebt - Number(pkg.price));
+        } else {
+          sub.extraDebt = targetDebt;
+        }
+        monthsSum = Object.values(sub.monthDebts).reduce((a, b) => a + Number(b || 0), 0);
+      }
+
+      const total = monthsSum + sub.extraDebt;
+      sub.debtAmount = total;
+      if (total > 0) {
+        sub.paymentStatus = "unpaid";
+      } else if (sub.paymentStatus === "unpaid") {
+        sub.paymentStatus = "paid_cash";
+      }
+      return sub;
+    }
+
     function normalizeState(rawObj) {
+      const pkgs = Array.isArray(rawObj.packages) && rawObj.packages.length
+        ? rawObj.packages
+        : JSON.parse(JSON.stringify(DEFAULT_PACKAGES));
+      const subs = Array.isArray(rawObj.subscribers)
+        ? rawObj.subscribers.map(s => reconcileSubscriberDebt({ ...s }, pkgs))
+        : [];
       return {
-        subscribers: Array.isArray(rawObj.subscribers) ? rawObj.subscribers : [],
+        subscribers: subs,
         transactions: Array.isArray(rawObj.transactions) ? rawObj.transactions : [],
         companyBalance: Number(rawObj.companyBalance || 0),
+        lowBalanceThreshold: rawObj.lowBalanceThreshold !== undefined ? Number(rawObj.lowBalanceThreshold) : 60000,
         receiptCounter: Number(rawObj.receiptCounter || 1000),
-        packages: Array.isArray(rawObj.packages) && rawObj.packages.length ? rawObj.packages : JSON.parse(JSON.stringify(DEFAULT_PACKAGES)),
+        packages: pkgs,
         pppoeSuffix: rawObj.pppoeSuffix || "@fkz81",
+        fiberEntries: Array.isArray(rawObj.fiberEntries) ? rawObj.fiberEntries : [],
+        fiberCustomMonthlyTarget: Number(rawObj.fiberCustomMonthlyTarget || 0),
+        auditLogs: Array.isArray(rawObj.auditLogs) ? rawObj.auditLogs : [],
         updatedAt: Number(rawObj.updatedAt || 0),
         updatedBy: rawObj.updatedBy || ""
       };
@@ -1430,6 +1838,7 @@
     }
 
     function saveState(pushToCloud = true) {
+      appState.subscribers.forEach(s => reconcileSubscriberDebt(s, appState.packages));
       appState.updatedAt = Date.now();
       appState.updatedBy = getUserName();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1577,8 +1986,22 @@
       if (setLbl) setLbl.textContent = name;
     }
 
+    function renderLowBalanceAlertHtml() {
+      const threshold = Number(appState.lowBalanceThreshold || 60000);
+      const bal = Number(appState.companyBalance || 0);
+      if (threshold <= 0 || bal >= threshold) return "";
+      return `
+        <div class="alert-banner">
+          <div>
+            ⚠️ تنبيه: رأس المال الأصلي للبرج منخفض (${fmtIQD(bal)}) — أقل من الحد (${fmtIQD(threshold)})!
+          </div>
+          <button class="btn btn-danger btn-xs" style="background:#dc2626; color:#fff; white-space:nowrap;" onclick="openTopupModal(100000)">+ شحن</button>
+        </div>
+      `;
+    }
+
     // ==========================================
-    // 5. Subscribers CRUD & Filtering
+    // 5. Subscribers CRUD, Unified Debt & Filtering
     // ==========================================
     function getFullPppoe(prefix) {
       const clean = (prefix || "").trim();
@@ -1587,12 +2010,34 @@
       return clean.includes("@") ? clean : clean + suffix;
     }
 
-    function getSubDebt(sub) {
+    function getPackageById(id) {
+      return appState.packages.find(p => p.id === id) || appState.packages[0] || DEFAULT_PACKAGES[0];
+    }
+
+    function getSubDebtInfo(sub) {
       const pkg = getPackageById(sub.packageId);
-      if (sub.paymentStatus === "unpaid" || Number(sub.debtAmount || 0) > 0) {
-        return Number(sub.debtAmount !== undefined && sub.debtAmount !== null ? sub.debtAmount : pkg.price);
-      }
-      return 0;
+      const monthDebts = sub.monthDebts || {};
+      const dueMonths = Object.keys(monthDebts)
+        .filter(ym => Number(monthDebts[ym] || 0) > 0)
+        .sort();
+      const monthsTotal = dueMonths.reduce((acc, ym) => acc + Number(monthDebts[ym] || 0), 0);
+      const extraDebt = Math.max(0, Number(sub.extraDebt || 0));
+      const totalDebt = monthsTotal + extraDebt;
+      const dueMonthsCount = dueMonths.length;
+      const isAccumulated = dueMonthsCount >= 2 || (totalDebt > Number(pkg.price) && dueMonthsCount >= 1);
+
+      return {
+        totalDebt,
+        monthsTotal,
+        extraDebt,
+        dueMonths,
+        dueMonthsCount,
+        isAccumulated
+      };
+    }
+
+    function getSubDebt(sub) {
+      return getSubDebtInfo(sub).totalDebt;
     }
 
     function getSubStatusInfo(sub) {
@@ -1615,42 +2060,43 @@
       return { code: "active", label: `فعال (باقي ${diff} يوم)`, badgeClass: "badge-active", priority: 4 };
     }
 
-    function getPackageById(id) {
-      return appState.packages.find(p => p.id === id) || appState.packages[0] || DEFAULT_PACKAGES[0];
-    }
-
     function renderSubscribers() {
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
       const subs = appState.subscribers;
 
-      let counts = { all: subs.length, active: 0, expiring: 0, expired: 0, unpaid: 0 };
+      let counts = { all: subs.length, accumulated: 0, active: 0, expiring: 0, expired: 0, unpaid: 0 };
       subs.forEach(s => {
         const st = getSubStatusInfo(s);
+        const dInfo = getSubDebtInfo(s);
         if (st.code === "active" || st.code === "expiring") counts.active++;
         if (st.code === "expiring") counts.expiring++;
         if (st.code === "expired") counts.expired++;
-        if (getSubDebt(s) > 0) counts.unpaid++;
+        if (dInfo.totalDebt > 0) counts.unpaid++;
+        if (dInfo.isAccumulated) counts.accumulated++;
       });
 
       const filters = [
         { id: "all", label: `الكل (${counts.all})` },
-        { id: "active", label: `فعال (${counts.active})` },
+        { id: "accumulated", label: `⚠️ متراكم شهرين+ (${counts.accumulated})`, danger: true },
+        { id: "unpaid", label: `ديون ونواقص (${counts.unpaid})` },
         { id: "expiring", label: `ينتهي اليوم وباجر (${counts.expiring})` },
         { id: "expired", label: `منتهي (${counts.expired})` },
-        { id: "unpaid", label: `ديون ونواقص (${counts.unpaid})` }
+        { id: "active", label: `فعال (${counts.active})` }
       ];
 
       document.getElementById("filterChips").innerHTML = filters.map(f =>
-        `<button class="chip ${currentFilter === f.id ? "active" : ""}" onclick="setFilter('${f.id}')">${f.label}</button>`
+        `<button class="chip ${f.danger ? "chip-danger-alert" : ""} ${currentFilter === f.id ? "active" : ""}" onclick="setFilter('${f.id}')">${f.label}</button>`
       ).join("");
 
       const filtered = subs
         .filter(s => {
           const st = getSubStatusInfo(s);
+          const dInfo = getSubDebtInfo(s);
+          if (currentFilter === "accumulated" && !dInfo.isAccumulated) return false;
           if (currentFilter === "active" && st.code === "expired") return false;
           if (currentFilter === "expiring" && st.code !== "expiring") return false;
           if (currentFilter === "expired" && st.code !== "expired") return false;
-          if (currentFilter === "unpaid" && getSubDebt(s) <= 0) return false;
+          if (currentFilter === "unpaid" && dInfo.totalDebt <= 0) return false;
 
           if (!query) return true;
           const fullUser = getFullPppoe(s.pppoeUser).toLowerCase();
@@ -1660,7 +2106,22 @@
             (s.phone || "").includes(query)
           );
         })
-        .sort((a, b) => getSubStatusInfo(a).priority - getSubStatusInfo(b).priority);
+        .sort((a, b) => {
+          const da = getSubDebtInfo(a);
+          const db = getSubDebtInfo(b);
+          // 1. Accumulated debtors (2+ months) always appear FIRST!
+          if (da.isAccumulated !== db.isAccumulated) return da.isAccumulated ? -1 : 1;
+          if (da.isAccumulated && db.isAccumulated) {
+            if (db.dueMonthsCount !== da.dueMonthsCount) return db.dueMonthsCount - da.dueMonthsCount;
+            if (db.totalDebt !== da.totalDebt) return db.totalDebt - da.totalDebt;
+          }
+          // 2. Then sort by status priority
+          const pa = getSubStatusInfo(a).priority;
+          const pb = getSubStatusInfo(b).priority;
+          if (pa !== pb) return pa - pb;
+          // 3. Then single-month debtors above paid
+          return db.totalDebt - da.totalDebt;
+        });
 
       const container = document.getElementById("subscribersList");
       if (!filtered.length) {
@@ -1683,17 +2144,25 @@
         const pkg = getPackageById(s.packageId);
         const st = getSubStatusInfo(s);
         const fullPppoe = getFullPppoe(s.pppoeUser);
-        const debtVal = getSubDebt(s);
-        const extraOverSub = debtVal > pkg.price ? debtVal - pkg.price : 0;
+        const dInfo = getSubDebtInfo(s);
 
-        const payBadge = debtVal > 0
-          ? `<span class="badge badge-warn">● دين (${fmtNum(debtVal)} د.ع)${extraOverSub > 0 ? ` [+${fmtNum(extraOverSub)} إضافي]` : ""}</span>`
-          : s.paymentStatus === "paid_card"
-            ? `<span class="badge badge-info">✓ ماستركارد</span>`
-            : `<span class="badge badge-active">✓ كاش</span>`;
+        let payBadge = "";
+        if (dInfo.isAccumulated) {
+          payBadge = `<span class="badge badge-expired">⚠️ متراكم ${dInfo.dueMonthsCount} أشهر (${fmtNum(dInfo.totalDebt)} د.ع)</span>`;
+        } else if (dInfo.totalDebt > 0) {
+          payBadge = `<span class="badge badge-warn">● دين (${fmtNum(dInfo.totalDebt)} د.ع)${dInfo.extraDebt > 0 ? ` [+${fmtNum(dInfo.extraDebt)} إضافي]` : ""}</span>`;
+        } else if (s.paymentStatus === "paid_card") {
+          payBadge = `<span class="badge badge-info">✓ ماستركارد</span>`;
+        } else {
+          payBadge = `<span class="badge badge-active">✓ كاش</span>`;
+        }
+
+        const dueMonthsText = dInfo.dueMonths.length
+          ? `<span style="color:var(--danger); font-weight:700;">📌 أشهر الدين: ${dInfo.dueMonths.join(" ، ")}</span>`
+          : "";
 
         return `
-          <div class="card">
+          <div class="card ${dInfo.isAccumulated ? "card-accumulated" : ""}">
             <div class="sub-top">
               <div>
                 <h3 class="sub-name">${escapeHtml(s.name)}</h3>
@@ -1706,11 +2175,13 @@
             </div>
             <div class="sub-meta">
               <span>📅 ينتهي: <strong>${s.expiryDate || "غير محدد"}</strong></span>
-              ${s.lastPaymentDate ? `<span>💵 تاريخ الدفع: <strong>${s.lastPaymentDate}</strong></span>` : ""}
+              ${s.lastPaymentDate ? `<span>💵 آخر دفع: <strong>${s.lastPaymentDate}</strong></span>` : ""}
+              ${dueMonthsText}
               ${fullPppoe ? `<span dir="ltr">🔑 ${escapeHtml(fullPppoe)}</span>` : ""}
             </div>
             <div class="sub-actions">
               <button class="btn btn-primary btn-sm" onclick="openActivateModal('${s.id}')">تفعيل اشتراك</button>
+              ${dInfo.totalDebt > 0 ? `<button class="btn btn-danger btn-sm" onclick="openDebtNoticeModal('${s.id}')">⚠️ وصل تنبيه دين</button>` : ""}
               <button class="btn btn-secondary btn-sm" onclick="openDetailsModal('${s.id}')">التفاصيل والوصولات</button>
             </div>
           </div>
@@ -1809,18 +2280,79 @@
       const lastPaymentDate = paymentStatus === "unpaid" ? "" : document.getElementById("subPayDateInput").value;
       const notes = document.getElementById("subNotesInput").value.trim();
       const pkg = getPackageById(packageId);
-      const enteredDebt = Number(document.getElementById("subDebtAmountInput").value || pkg.price);
+      const enteredDebt = Math.max(0, Number(document.getElementById("subDebtAmountInput").value || pkg.price));
 
       if (id) {
         const idx = appState.subscribers.findIndex(x => x.id === id);
         if (idx !== -1) {
-          appState.subscribers[idx] = {
-            ...appState.subscribers[idx],
-            name, phone, pppoeUser: rawUser, pppoePass, packageId,
-            lastActivationDate, expiryDate, paymentStatus, lastPaymentDate,
-            debtAmount: paymentStatus === "unpaid" ? enteredDebt : 0,
-            notes
-          };
+          const s = appState.subscribers[idx];
+          const oldDebt = getSubDebt(s);
+          s.name = name;
+          s.phone = phone;
+          s.pppoeUser = rawUser;
+          s.pppoePass = pppoePass;
+          s.packageId = packageId;
+          s.lastActivationDate = lastActivationDate;
+          s.expiryDate = expiryDate;
+          s.paymentStatus = paymentStatus;
+          s.lastPaymentDate = lastPaymentDate;
+          s.notes = notes;
+
+          if (!s.months) s.months = {};
+          if (!s.monthDebts) s.monthDebts = {};
+
+          if (paymentStatus !== "unpaid") {
+            s.monthDebts = {};
+            s.extraDebt = 0;
+            s.debtAmount = 0;
+            Object.keys(s.months).forEach(k => {
+              if (s.months[k] === "due") s.months[k] = "paid";
+            });
+          } else {
+            const curTotal = getSubDebt(s);
+            if (curTotal !== enteredDebt) {
+              const diff = enteredDebt - curTotal;
+              if (diff > 0) {
+                const refYm = (lastActivationDate || expiryDate || getLocalDateStr()).slice(0, 7);
+                if (!s.monthDebts[refYm] && enteredDebt >= Number(pkg.price)) {
+                  s.months[refYm] = "due";
+                  s.monthDebts[refYm] = Number(pkg.price);
+                  s.extraDebt = Number(s.extraDebt || 0) + (diff - Number(pkg.price));
+                } else {
+                  s.extraDebt = Number(s.extraDebt || 0) + diff;
+                }
+              } else {
+                // Reduce debt from extraDebt first then newest monthDebts
+                let toReduce = Math.abs(diff);
+                const ex = Number(s.extraDebt || 0);
+                if (ex > 0) {
+                  const take = Math.min(ex, toReduce);
+                  s.extraDebt = ex - take;
+                  toReduce -= take;
+                }
+                const keys = Object.keys(s.monthDebts).sort().reverse();
+                for (const k of keys) {
+                  if (toReduce <= 0) break;
+                  const val = Number(s.monthDebts[k] || 0);
+                  if (val <= toReduce) {
+                    toReduce -= val;
+                    delete s.monthDebts[k];
+                    s.months[k] = "paid";
+                  } else {
+                    s.monthDebts[k] = val - toReduce;
+                    toReduce = 0;
+                  }
+                }
+              }
+            }
+          }
+          reconcileSubscriberDebt(s, appState.packages);
+          const newDebt = getSubDebt(s);
+          if (oldDebt !== newDebt) {
+            addAuditLog("تعديل مشترك", `تعديل بيانات/دين (${s.name}): الدين من ${fmtIQD(oldDebt)} إلى ${fmtIQD(newDebt)}`);
+          } else {
+            addAuditLog("تعديل مشترك", `تحديث بيانات المشترك (${s.name})`);
+          }
         }
         showToast("تم تحديث بيانات المشترك ✓");
       } else {
@@ -1838,6 +2370,7 @@
           paymentStatus,
           lastPaymentDate,
           debtAmount: totalInitialDebt,
+          extraDebt: 0,
           notes,
           months: {},
           monthDebts: {}
@@ -1846,9 +2379,15 @@
         if (expiryDate) {
           newSub.months[refMonth] = paymentStatus === "unpaid" ? "due" : "paid";
           if (paymentStatus === "unpaid") {
-            newSub.monthDebts[refMonth] = totalInitialDebt;
+            if (totalInitialDebt >= Number(pkg.price)) {
+              newSub.monthDebts[refMonth] = Number(pkg.price);
+              newSub.extraDebt = totalInitialDebt - Number(pkg.price);
+            } else {
+              newSub.monthDebts[refMonth] = totalInitialDebt;
+            }
           }
         }
+        reconcileSubscriberDebt(newSub, appState.packages);
         appState.subscribers.push(newSub);
 
         const recordInLedger = document.getElementById("subRecordLedgerCheck").checked;
@@ -1883,6 +2422,7 @@
             by: getUserName()
           });
         }
+        addAuditLog("إضافة مشترك", `إضافة مشترك جديد (${name}) — باقة ${pkg.name}`);
         showToast("تمت إضافة المشترك ✓");
       }
 
@@ -1893,8 +2433,12 @@
     function deleteSubscriber() {
       const id = document.getElementById("subIdInput").value;
       if (!id) return;
-      if (!confirm("هل أنت متأكد من حذف هذا المشترك نهائياً؟")) return;
+      const s = appState.subscribers.find(x => x.id === id);
+      if (!s) return;
+      if (!confirm(`هل أنت متأكد من حذف المشترك (${s.name}) نهائياً؟`)) return;
+      const debtBeforeDelete = getSubDebt(s);
       appState.subscribers = appState.subscribers.filter(x => x.id !== id);
+      addAuditLog("حذف مشترك", `حذف المشترك (${s.name})${debtBeforeDelete > 0 ? ` وكان بذمته دين ${fmtIQD(debtBeforeDelete)}` : ""}`);
       closeModal("subModal");
       saveState();
       showToast("تم حذف المشترك");
@@ -1906,7 +2450,7 @@
       const pkg = getPackageById(s.packageId);
       const st = getSubStatusInfo(s);
       const fullPppoe = getFullPppoe(s.pppoeUser);
-      const debtVal = getSubDebt(s);
+      const dInfo = getSubDebtInfo(s);
       const subTxs = appState.transactions.filter(t => t.subId === s.id && (t.type === "activation" || t.type === "debt_paid" || t.type === "extra_debt"));
       const lastTx = subTxs[0];
 
@@ -1917,8 +2461,10 @@
           <div class="summary-row"><span>الحالة:</span><span>${st.label}</span></div>
           <div class="summary-row"><span>تاريخ التفعيل:</span><span>${s.lastActivationDate || "غير محدد"}</span></div>
           <div class="summary-row"><span>تاريخ الانتهاء:</span><span>${s.expiryDate || "غير محدد"}</span></div>
-          <div class="summary-row"><span>حالة الدفع:</span><span>${debtVal > 0 ? `دين مستحق (${fmtIQD(debtVal)})` : s.paymentStatus === "paid_card" ? "مدفوع ماستركارد (✓)" : "مدفوع كاش (✓)"}</span></div>
-          <div class="summary-row"><span>تاريخ الدفع:</span><span>${s.lastPaymentDate || "لم يُدفع بعد"}</span></div>
+          <div class="summary-row"><span>حالة الدفع:</span><span>${dInfo.totalDebt > 0 ? `دين مستحق (${fmtIQD(dInfo.totalDebt)})` : s.paymentStatus === "paid_card" ? "مدفوع ماستركارد (✓)" : "مدفوع كاش (✓)"}</span></div>
+          ${dInfo.dueMonths.length ? `<div class="summary-row"><span>الأشهر المديونة:</span><strong style="color:var(--danger);">${dInfo.dueMonths.join(" ، ")}</strong></div>` : ""}
+          ${dInfo.extraDebt > 0 ? `<div class="summary-row"><span>ديون إضافية فوق الاشتراك:</span><strong style="color:var(--warning);">${fmtIQD(dInfo.extraDebt)}</strong></div>` : ""}
+          <div class="summary-row"><span>تاريخ آخر دفع:</span><span>${s.lastPaymentDate || "لم يُدفع بعد"}</span></div>
           ${s.phone ? `<div class="summary-row"><span>الهاتف:</span><span dir="ltr">${escapeHtml(s.phone)}</span></div>` : ""}
           ${s.notes ? `<div class="summary-row"><span>ملاحظات:</span><span>${escapeHtml(s.notes)}</span></div>` : ""}
         </div>
@@ -1938,8 +2484,10 @@
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
           <button class="btn btn-primary" onclick="closeModal('detailsModal'); openActivateModal('${s.id}')">تفعيل اشتراك</button>
           <button class="btn btn-secondary" onclick="closeModal('detailsModal'); openSubModal('${s.id}')">✏️ تعديل البيانات</button>
+          ${dInfo.totalDebt > 0 ? `<button class="btn btn-danger" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openDebtNoticeModal('${s.id}')">⚠️ إصدار وصل تنبيه بالدين (${fmtIQD(dInfo.totalDebt)})</button>` : ""}
           <button class="btn btn-warning" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openAddDebtModal('${s.id}')">➕ إضافة دين فوق الاشتراك (فرق حساب / مواد)</button>
-          ${debtVal > 0 ? `<button class="btn btn-success" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSettleModal('${s.id}')">💵 تسديد الدين (${fmtIQD(debtVal)})</button>` : ""}
+          ${dInfo.totalDebt > 0 ? `<button class="btn btn-success" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSettleModal('${s.id}')">💵 تسديد الدين (${fmtIQD(dInfo.totalDebt)})</button>` : ""}
+          <button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSubscriberStatementModal('${s.id}')">📊 كشف حساب تفصيلي للمشترك (صورة)</button>
           ${lastTx ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openReceiptModal('${lastTx.id}')">🖼️ عرض آخر وصل كصورة</button>` : ""}
           ${subTxs.length > 1 ? `<button class="btn btn-secondary" style="grid-column:1/-1;" onclick="closeModal('detailsModal'); openSubscriberReceipts('${escapeAttr(s.name)}')">🧾 كل وصولات المشترك (${subTxs.length})</button>` : ""}
           ${s.phone ? `<a class="btn btn-secondary" style="grid-column:1/-1; text-decoration:none;" target="_blank" href="https://wa.me/${formatIraqWhatsApp(s.phone)}?text=${encodeURIComponent(`مرحباً ${s.name}، نود تذكيركم بموعد تجديد اشتراك الإنترنت (${pkg.name}) في برج الأمين. ينتهي بتاريخ: ${s.expiryDate || ''}`)}">💬 إرسال تذكير واتساب</a>` : ""}
@@ -1966,6 +2514,9 @@
       document.getElementById("actSubId").value = s.id;
       document.getElementById("actTitle").textContent = `تفعيل: ${s.name}`;
 
+      document.getElementById("actLowBalWarning").innerHTML = renderLowBalanceAlertHtml();
+      document.getElementById("actLowBalWarning").style.display = document.getElementById("actLowBalWarning").innerHTML ? "block" : "none";
+
       const pkgSelect = document.getElementById("actPkgSelect");
       pkgSelect.innerHTML = appState.packages.map(p =>
         `<option value="${p.id}">${p.name} — البيع: ${fmtNum(p.price)} | الكلفة: ${fmtNum(p.cost)}</option>`
@@ -1977,15 +2528,27 @@
       document.getElementById("actExtraDebtInput").value = "0";
       document.getElementById("actExtraDebtNote").value = "";
 
-      const prevDebt = getSubDebt(s);
+      const dInfo = getSubDebtInfo(s);
       const prevDebtBox = document.getElementById("actPrevDebtBox");
-      if (prevDebt > 0) {
+      const accAlert = document.getElementById("actAccumulatedAlert");
+      if (dInfo.totalDebt > 0) {
         prevDebtBox.style.display = "block";
         document.getElementById("actCarryPrevDebtCheck").checked = true;
-        document.getElementById("actPrevDebtText").textContent = `تدوير الدين السابق المتبقي (${fmtIQD(prevDebt)}) مع الحساب الجديد`;
+        document.getElementById("actPrevDebtText").textContent = `تدوير الدين السابق المتبقي (${fmtIQD(dInfo.totalDebt)}) مع الحساب الجديد`;
+        if (dInfo.isAccumulated) {
+          accAlert.style.display = "block";
+          accAlert.innerHTML = `
+            <div class="alert-banner">
+              <div>⚠️ تنبيه: هذا المشترك متراكم عليه ${dInfo.dueMonthsCount} أشهر (${dInfo.dueMonths.join(" ، ")}) بمبلغ ${fmtIQD(dInfo.totalDebt)}!</div>
+            </div>
+          `;
+        } else {
+          accAlert.style.display = "none";
+        }
       } else {
         prevDebtBox.style.display = "none";
         document.getElementById("actCarryPrevDebtCheck").checked = false;
+        accAlert.style.display = "none";
       }
 
       const diff = diffDaysFromToday(s.expiryDate);
@@ -2023,7 +2586,6 @@
       const mode = document.getElementById("actStartMode").value;
       const payMethod = document.getElementById("actPayMethod").value;
       const actDate = document.getElementById("actDateInput").value || getLocalDateStr();
-      const payDate = payMethod === "unpaid" ? "آجل (غير مدفوع)" : (document.getElementById("actPayDateInput").value || actDate);
       const extraDebt = Math.max(0, Number(document.getElementById("actExtraDebtInput").value || 0));
       const carryPrev = s && getSubDebt(s) > 0 && document.getElementById("actCarryPrevDebtCheck").checked ? getSubDebt(s) : 0;
 
@@ -2042,10 +2604,10 @@
         ${extraDebt > 0 ? `<div class="summary-row"><span>دين إضافي فوق الاشتراك:</span><strong style="color:var(--warning);">+ ${fmtIQD(extraDebt)}</strong></div>` : ""}
         ${carryPrev > 0 ? `<div class="summary-row"><span>دين سابق متبقي:</span><strong style="color:var(--warning);">+ ${fmtIQD(carryPrev)}</strong></div>` : ""}
         ${newDebtTotal > 0 ? `<div class="summary-row"><span>إجمالي الدين الكلي بذمة المشترك:</span><strong style="color:var(--danger);">${fmtIQD(newDebtTotal)}</strong></div>` : ""}
-        <div class="summary-row"><span>يُخصم من رصيد الشركة:</span><span style="color:var(--danger);">- ${fmtIQD(pkg.cost)}</span></div>
+        <div class="summary-row"><span>يُخصم من رأس المال الأصلي للبرج:</span><span style="color:var(--danger);">- ${fmtIQD(pkg.cost)}</span></div>
         <div class="summary-row"><span>صافي الربح (محسوب تلقائياً):</span><strong style="color:var(--success);">+ ${fmtIQD(autoProfit)}</strong></div>
         <div class="summary-row">
-          <span>رصيد الشركة بعد التفعيل:</span>
+          <span>رأس المال المتبقي بعد التفعيل:</span>
           <span style="color:${afterBalance < 0 ? "var(--danger)" : "inherit"};">${fmtIQD(afterBalance)}</span>
         </div>
       `;
@@ -2064,7 +2626,7 @@
       const payDate = payMethod === "unpaid" ? "" : (document.getElementById("actPayDateInput").value || actDate);
       const extraDebt = Math.max(0, Number(document.getElementById("actExtraDebtInput").value || 0));
       const extraNote = document.getElementById("actExtraDebtNote").value.trim();
-      const carryPrev = getSubDebt(s) > 0 && document.getElementById("actCarryPrevDebtCheck").checked ? getSubDebt(s) : 0;
+      const carryPrev = getSubDebt(s) > 0 && document.getElementById("actCarryPrevDebtCheck").checked;
 
       const baseDate = (mode === "extend" && s.expiryDate && diffDaysFromToday(s.expiryDate) > 0)
         ? s.expiryDate
@@ -2073,24 +2635,37 @@
       const actMonth = actDate.slice(0, 7);
       const payMonth = payDate ? payDate.slice(0, 7) : "";
 
-      const newDebtTotal = (payMethod === "unpaid" ? Number(pkg.price) : 0) + extraDebt + carryPrev;
-      const hasAnyDebt = newDebtTotal > 0;
-
       if (!s.months) s.months = {};
       if (!s.monthDebts) s.monthDebts = {};
-      s.months[actMonth] = hasAnyDebt ? "due" : "paid";
-      if (hasAnyDebt) {
-        s.monthDebts[actMonth] = newDebtTotal;
+
+      if (!carryPrev) {
+        // Clear previous debt if user unchecked carry-over
+        Object.keys(s.months).forEach(k => {
+          if (s.months[k] === "due") s.months[k] = "paid";
+        });
+        s.monthDebts = {};
+        s.extraDebt = 0;
+      }
+
+      if (payMethod === "unpaid") {
+        s.months[actMonth] = "due";
+        s.monthDebts[actMonth] = Number(pkg.price);
       } else {
+        s.months[actMonth] = "paid";
         delete s.monthDebts[actMonth];
       }
 
+      if (extraDebt > 0) {
+        s.extraDebt = Number(s.extraDebt || 0) + extraDebt;
+      }
+
+      reconcileSubscriberDebt(s, appState.packages);
+      const newDebtTotal = getSubDebt(s);
+
       s.packageId = pkg.id;
       s.lastActivationDate = actDate;
-      s.lastPaymentDate = payDate;
+      if (payDate) s.lastPaymentDate = payDate;
       s.expiryDate = newExpiry;
-      s.paymentStatus = hasAnyDebt ? "unpaid" : payMethod;
-      s.debtAmount = newDebtTotal;
 
       appState.companyBalance = Number(appState.companyBalance || 0) - Number(pkg.cost || 0);
 
@@ -2114,7 +2689,7 @@
         totalDebtAfter: newDebtTotal,
         cost: Number(pkg.cost),
         profit: autoProfit,
-        payMethod: hasAnyDebt && payMethod === "unpaid" ? "unpaid" : payMethod,
+        payMethod,
         actDate,
         actMonth,
         payDate,
@@ -2167,17 +2742,11 @@
         return;
       }
 
-      const curDebt = getSubDebt(s);
-      const newTotalDebt = curDebt + extraAmt;
-      s.paymentStatus = "unpaid";
-      s.debtAmount = newTotalDebt;
+      s.extraDebt = Number(s.extraDebt || 0) + extraAmt;
+      reconcileSubscriberDebt(s, appState.packages);
+      const newTotalDebt = getSubDebt(s);
 
       const ym = dateStr.slice(0, 7);
-      if (!s.months) s.months = {};
-      if (!s.monthDebts) s.monthDebts = {};
-      if (s.months[ym] === "paid") s.months[ym] = "due";
-      s.monthDebts[ym] = Number(s.monthDebts[ym] || 0) + extraAmt;
-
       const txId = "tx_" + Date.now();
       const receiptNo = nextReceiptNumber();
       appState.transactions.unshift({
@@ -2203,6 +2772,7 @@
         by: getUserName()
       });
 
+      addAuditLog("إضافة دين إضافي", `إضافة ${fmtIQD(extraAmt)} (${reason}) على (${s.name}) — الإجمالي ${fmtIQD(newTotalDebt)}`);
       closeModal("addDebtModal");
       saveState();
       showToast(`تمت إضافة ${fmtIQD(extraAmt)} — إجمالي الدين الآن ${fmtIQD(newTotalDebt)} ✓`);
@@ -2212,10 +2782,25 @@
       const s = appState.subscribers.find(x => x.id === subId);
       if (!s) return;
       const pkg = getPackageById(s.packageId);
-      const debt = getSubDebt(s) || Number(pkg.price);
+      const dInfo = getSubDebtInfo(s);
+      const debt = dInfo.totalDebt || Number(pkg.price);
 
       document.getElementById("settleSubId").value = s.id;
       document.getElementById("settleTitle").textContent = `تسديد دين: ${s.name}`;
+
+      let breakdownHtml = "";
+      dInfo.dueMonths.forEach(ym => {
+        breakdownHtml += `<div class="summary-row"><span>اشتراك شهر (${ym}):</span><strong>${fmtIQD(s.monthDebts[ym])}</strong></div>`;
+      });
+      if (dInfo.extraDebt > 0) {
+        breakdownHtml += `<div class="summary-row"><span>ديون إضافية فوق الاشتراك:</span><strong>${fmtIQD(dInfo.extraDebt)}</strong></div>`;
+      }
+      breakdownHtml += `<div class="summary-row"><span>الإجمالي المطلوب:</span><strong style="color:var(--danger);">${fmtIQD(debt)}</strong></div>`;
+      if (dInfo.dueMonthsCount >= 2) {
+        breakdownHtml += `<div style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">💡 في حال التسديد الجزئي، يتم سداد <strong>أقدم شهر مديون أولاً</strong> وتحديث الجدول تلقائياً.</div>`;
+      }
+
+      document.getElementById("settleBreakdownBox").innerHTML = breakdownHtml;
       document.getElementById("settleAmountInput").value = debt;
       document.getElementById("settleDateInput").value = getLocalDateStr();
       document.getElementById("settleMethodSelect").value = "paid_cash";
@@ -2229,7 +2814,8 @@
 
       const s = appState.subscribers[idx];
       const pkg = getPackageById(s.packageId);
-      const currentDebt = getSubDebt(s) || Number(pkg.price);
+      const dInfo = getSubDebtInfo(s);
+      const currentDebt = dInfo.totalDebt || Number(pkg.price);
       const paidNow = Number(document.getElementById("settleAmountInput").value || 0);
       const payDate = document.getElementById("settleDateInput").value || getLocalDateStr();
       const method = document.getElementById("settleMethodSelect").value;
@@ -2239,24 +2825,46 @@
         return;
       }
 
-      const remaining = Math.max(0, currentDebt - paidNow);
-      const payMonth = payDate.slice(0, 7);
-      const actMonth = (s.lastActivationDate || payDate).slice(0, 7);
+      // Apply payment to OLDEST overdue months first, then extraDebt!
+      let budget = paidNow;
+      if (!s.months) s.months = {};
+      if (!s.monthDebts) s.monthDebts = {};
+
+      const sortedDueMonths = Object.keys(s.monthDebts)
+        .filter(ym => Number(s.monthDebts[ym] || 0) > 0)
+        .sort();
+
+      const clearedMonths = [];
+      for (const ym of sortedDueMonths) {
+        if (budget <= 0) break;
+        const mDebt = Number(s.monthDebts[ym] || 0);
+        if (budget >= mDebt) {
+          budget -= mDebt;
+          delete s.monthDebts[ym];
+          s.months[ym] = "paid";
+          clearedMonths.push(ym);
+        } else {
+          s.monthDebts[ym] = mDebt - budget;
+          budget = 0;
+        }
+      }
+
+      if (budget > 0 && Number(s.extraDebt || 0) > 0) {
+        const ex = Number(s.extraDebt || 0);
+        const take = Math.min(ex, budget);
+        s.extraDebt = ex - take;
+        budget -= take;
+      }
 
       s.lastPaymentDate = payDate;
-      if (!s.months) s.months = {};
-
+      reconcileSubscriberDebt(s, appState.packages);
+      const remaining = getSubDebt(s);
       if (remaining === 0) {
         s.paymentStatus = method;
-        s.debtAmount = 0;
-        s.monthDebts = {};
-        Object.keys(s.months).forEach(k => {
-          if (s.months[k] === "due") s.months[k] = "paid";
-        });
-      } else {
-        s.paymentStatus = "unpaid";
-        s.debtAmount = remaining;
       }
+
+      const payMonth = payDate.slice(0, 7);
+      const actMonth = (s.lastActivationDate || payDate).slice(0, 7);
 
       const txId = "tx_" + Date.now();
       const receiptNo = nextReceiptNumber();
@@ -2266,7 +2874,7 @@
         type: "debt_paid",
         subId: s.id,
         subName: s.name,
-        pkgName: pkg.name,
+        pkgName: clearedMonths.length ? `${pkg.name} (تسديد: ${clearedMonths.join("، ")})` : pkg.name,
         revenue: paidNow,
         remainingDebt: remaining,
         cost: 0,
@@ -2282,13 +2890,19 @@
         by: getUserName()
       });
 
+      addAuditLog("تسديد دين", `استلام ${fmtIQD(paidNow)} من (${s.name}) — المتبقي ${fmtIQD(remaining)}`);
       closeModal("settleModal");
       saveState();
       showToast(`تم تسجيل دفعة ${fmtIQD(paidNow)} لـ ${s.name} ✓`);
       openReceiptModal(txId);
     }
 
-    // Generate High-Res Receipt PNG Image
+    // ==========================================
+    // High-Res PNG Generators:
+    // 1) Official Receipt (وصل قبض / تفعيل)
+    // 2) Debt Warning Notice (وصل تنبيه بالدين)
+    // 3) Full Account Statement (كشف حساب تفصيلي)
+    // ==========================================
     function buildReceiptCanvas(tx) {
       const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
       const amountShown = isUnpaid ? (tx.expectedRevenue || 0) : (tx.revenue || 0);
@@ -2321,8 +2935,12 @@
       }
       if (tx.totalDebtAfter > 0) {
         rows.push({ label: "إجمالي الدين بذمة المشترك", value: fmtIQD(tx.totalDebtAfter), highlight: "#dc2626" });
-      } else if (tx.remainingDebt > 0) {
-        rows.push({ label: "المتبقي بذمة المشترك", value: fmtIQD(tx.remainingDebt), highlight: "#dc2626" });
+      } else if (tx.remainingDebt !== undefined) {
+        rows.push({
+          label: "الرصيد المتبقي بذمة المشترك",
+          value: tx.remainingDebt > 0 ? fmtIQD(tx.remainingDebt) : "0 د.ع (خالص الذمة ✓)",
+          highlight: tx.remainingDebt > 0 ? "#dc2626" : "#16a34a"
+        });
       }
       rows.push({ label: "المستلم", value: tx.by || getUserName() });
 
@@ -2367,7 +2985,7 @@
 
       ctx.font = "20px Tahoma, Arial, sans-serif";
       ctx.fillStyle = "#ccfbf1";
-      ctx.fillText(isUnpaid ? "إشعار حساب / اشتراك آجل" : "وصل قبض واستلام اشتراك", W / 2, 148);
+      ctx.fillText(isUnpaid ? "إشعار حساب / اشتراك آجل" : "وصل قبض واستلام رسمي", W / 2, 148);
 
       ctx.direction = "ltr";
       ctx.font = "bold 18px Tahoma, Arial, sans-serif";
@@ -2405,17 +3023,17 @@
 
       const stampY = y + 66;
       ctx.save();
-      ctx.translate(155, stampY);
+      ctx.translate(165, stampY);
       ctx.rotate(-0.08);
       ctx.strokeStyle = isUnpaid ? "rgba(217, 119, 6, 0.55)" : "rgba(15, 118, 110, 0.55)";
       ctx.lineWidth = 3;
-      ctx.strokeRect(-95, -28, 190, 56);
+      ctx.strokeRect(-105, -28, 210, 56);
       ctx.direction = "rtl";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = isUnpaid ? "rgba(217, 119, 6, 0.85)" : "rgba(15, 118, 110, 0.85)";
       ctx.font = "bold 17px Tahoma, Arial, sans-serif";
-      ctx.fillText(isUnpaid ? "مفعّل آجل • دين" : "برج الأمين • مدفوع ✓", 0, 0);
+      ctx.fillText(isUnpaid ? "مفعّل آجل • دين" : "برج الأمين • مدفوع ومستلم ✓", 0, 0);
       ctx.restore();
 
       ctx.direction = "rtl";
@@ -2429,30 +3047,307 @@
       return canvas;
     }
 
-    function shareReceiptImage(txId) {
-      const tx = appState.transactions.find(t => t.id === txId);
-      if (!tx) return;
-      const canvas = buildReceiptCanvas(tx);
-      const fileName = `${tx.receiptNo || "receipt"}-${(tx.subName || "amin").replace(/\s+/g, "_")}.png`;
+    // 2) Debt Warning Notice Canvas (وصل تنبيه بالدين)
+    function buildDebtNoticeCanvas(sub) {
+      const pkg = getPackageById(sub.packageId);
+      const dInfo = getSubDebtInfo(sub);
+      const todayStr = getLocalDateStr();
 
+      const rows = [
+        { label: "اسم المشترك", value: sub.name || "-", bold: true },
+        { label: "الباقة المشترك بها", value: `${pkg.name} (${fmtIQD(pkg.price)})` },
+        { label: "تاريخ الإصدار", value: todayStr, ltr: true }
+      ];
+      if (sub.expiryDate) {
+        rows.push({ label: "تاريخ انتهاء الاشتراك", value: sub.expiryDate, ltr: true });
+      }
+      dInfo.dueMonths.forEach(ym => {
+        rows.push({
+          label: `مستحق اشتراك شهر (${ym})`,
+          value: fmtIQD(sub.monthDebts[ym]),
+          highlight: "#b45309"
+        });
+      });
+      if (dInfo.extraDebt > 0) {
+        rows.push({
+          label: "ديون إضافية / فروقات حساب",
+          value: fmtIQD(dInfo.extraDebt),
+          highlight: "#b45309"
+        });
+      }
+      rows.push({
+        label: "إجمالي المبلغ المطلوب تسديده",
+        value: fmtIQD(dInfo.totalDebt),
+        highlight: "#dc2626"
+      });
+
+      const W = 760;
+      const rowH = 54;
+      const headerH = 205;
+      const footerH = 185;
+      const H = headerH + rows.length * rowH + footerH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#fca5a5";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+
+      const grad = ctx.createLinearGradient(0, 14, W, headerH);
+      grad.addColorStop(0, "#b91c1c");
+      grad.addColorStop(1, "#991b1b");
+      ctx.fillStyle = grad;
+      ctx.fillRect(14, 14, W - 28, headerH - 14);
+
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath();
+      ctx.arc(W / 2, 62, 28, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("!", W / 2, 64);
+
+      ctx.direction = "rtl";
+      ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+      ctx.fillText("برج إنترنت الأمين", W / 2, 114);
+
+      ctx.font = "bold 21px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#fef08a";
+      ctx.fillText(
+        dInfo.isAccumulated
+          ? `تنبيه عاجل: تراكم مستحقات (${dInfo.dueMonthsCount} أشهر)`
+          : "إشعار تنبيه بمستحقات مالية",
+        W / 2,
+        150
+      );
+
+      ctx.font = "17px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#fee2e2";
+      ctx.fillText("يرجى المبادرة بتسديد المستحقات لتجنب تراكم الديون أو توقف الخدمة", W / 2, 182);
+
+      let y = headerH + 14;
+      rows.forEach((r, i) => {
+        if (i === rows.length - 1) {
+          ctx.fillStyle = "#fef2f2";
+          ctx.fillRect(28, y, W - 56, rowH);
+        } else if (i % 2 === 0) {
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(28, y, W - 56, rowH);
+        }
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(28, y + rowH);
+        ctx.lineTo(W - 28, y + rowH);
+        ctx.stroke();
+
+        ctx.direction = "rtl";
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = i === rows.length - 1 ? "#991b1b" : "#64748b";
+        ctx.font = i === rows.length - 1 ? "bold 22px Tahoma, Arial, sans-serif" : "21px Tahoma, Arial, sans-serif";
+        ctx.fillText(r.label + ":", W - 48, y + rowH / 2);
+
+        ctx.direction = r.ltr ? "ltr" : "rtl";
+        ctx.textAlign = "left";
+        ctx.fillStyle = r.highlight || "#0f172a";
+        ctx.font = (r.bold || r.highlight) ? "bold 24px Tahoma, Arial, sans-serif" : "21px Tahoma, Arial, sans-serif";
+        ctx.fillText(String(r.value), 48, y + rowH / 2);
+
+        y += rowH;
+      });
+
+      const noteY = y + 36;
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#7f1d1d";
+      ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+      ctx.fillText("مشتركنا العزيز، نرجو تسديد المبلغ أعلاه في أقرب وقت مع جزيل الشكر.", W / 2, noteY);
+
+      const stampY = noteY + 66;
+      ctx.save();
+      ctx.translate(165, stampY);
+      ctx.rotate(-0.07);
+      ctx.strokeStyle = "rgba(220, 38, 38, 0.65)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-110, -26, 220, 52);
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "rgba(220, 38, 38, 0.9)";
+      ctx.font = "bold 17px Tahoma, Arial, sans-serif";
+      ctx.fillText("● مستحق الدفع • يرجى التسديد", 0, 0);
+      ctx.restore();
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "17px Tahoma, Arial, sans-serif";
+      ctx.fillText("إدارة برج إنترنت الأمين", W - 48, stampY - 8);
+      ctx.font = "15px Tahoma, Arial, sans-serif";
+      ctx.fillText(`صادر بواسطة: ${getUserName()}`, W - 48, stampY + 18);
+
+      return canvas;
+    }
+
+    // 3) Full Subscriber Statement Canvas (كشف حساب تفصيلي للمشترك)
+    function buildSubscriberStatementCanvas(sub) {
+      const pkg = getPackageById(sub.packageId);
+      const dInfo = getSubDebtInfo(sub);
+      const subTxs = appState.transactions
+        .filter(t => t.subId === sub.id && (t.type === "activation" || t.type === "debt_paid" || t.type === "extra_debt"))
+        .slice(0, 14);
+
+      const W = 780;
+      const headerH = 210;
+      const itemH = 56;
+      const listCount = Math.max(1, subTxs.length);
+      const footerH = 110;
+      const H = headerH + 60 + listCount * itemH + footerH;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 14, W - 28, H - 28);
+
+      const grad = ctx.createLinearGradient(0, 14, W, headerH);
+      grad.addColorStop(0, "#1e3a8a");
+      grad.addColorStop(1, "#0f766e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(14, 14, W - 28, headerH - 14);
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px Tahoma, Arial, sans-serif";
+      ctx.fillText("كشف حساب مشترك — برج إنترنت الأمين", W / 2, 58);
+
+      ctx.font = "bold 24px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(sub.name, W / 2, 100);
+
+      ctx.font = "18px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(`الباقة: ${pkg.name} (${fmtIQD(pkg.price)})  |  الانتهاء: ${sub.expiryDate || "غير محدد"}`, W / 2, 138);
+
+      ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+      ctx.fillStyle = dInfo.totalDebt > 0 ? "#fca5a5" : "#86efac";
+      ctx.fillText(
+        dInfo.totalDebt > 0
+          ? `إجمالي الدين المتبقي بذمته حالياً: ${fmtIQD(dInfo.totalDebt)}`
+          : "الرصيد المتبقي: 0 د.ع (خالص الذمة ✓)",
+        W / 2,
+        176
+      );
+
+      let y = headerH + 20;
+      ctx.fillStyle = "#f1f5f9";
+      ctx.fillRect(28, y, W - 56, 42);
+      ctx.direction = "rtl";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+      ctx.fillText("التاريخ والعملية", W - 44, y + 26);
+      ctx.textAlign = "left";
+      ctx.fillText("المبلغ والحالة", 44, y + 26);
+      y += 46;
+
+      if (!subTxs.length) {
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#64748b";
+        ctx.font = "19px Tahoma, Arial, sans-serif";
+        ctx.fillText("لا توجد حركات مسجلة لهذا المشترك بعد", W / 2, y + 30);
+        y += itemH;
+      } else {
+        subTxs.forEach((tx, idx) => {
+          if (idx % 2 === 0) {
+            ctx.fillStyle = "#f8fafc";
+            ctx.fillRect(28, y, W - 56, itemH);
+          }
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(28, y + itemH);
+          ctx.lineTo(W - 28, y + itemH);
+          ctx.stroke();
+
+          const isUnpaid = tx.payMethod === "unpaid" || tx.type === "extra_debt";
+          const amt = isUnpaid ? (tx.expectedRevenue || 0) : (tx.revenue || 0);
+          const typeTxt = tx.type === "debt_paid" ? "تسديد دين" : tx.type === "extra_debt" ? "دين إضافي" : "تفعيل اشتراك";
+
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+          ctx.fillText(`${tx.actDate || tx.date} — ${typeTxt}`, W - 44, y + 23);
+          ctx.fillStyle = "#64748b";
+          ctx.font = "15px Tahoma, Arial, sans-serif";
+          ctx.fillText(`${tx.pkgName || ""}`, W - 44, y + 45);
+
+          ctx.textAlign = "left";
+          ctx.fillStyle = isUnpaid ? "#dc2626" : "#16a34a";
+          ctx.font = "bold 19px Tahoma, Arial, sans-serif";
+          ctx.fillText(`${fmtIQD(amt)} (${isUnpaid ? "دين ●" : "مدفوع ✓"})`, 44, y + 32);
+
+          y += itemH;
+        });
+      }
+
+      ctx.direction = "rtl";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#64748b";
+      ctx.font = "16px Tahoma, Arial, sans-serif";
+      ctx.fillText(`تاريخ استخراج الكشف: ${getLocalDateStr()} • إدارة برج إنترنت الأمين`, W / 2, y + 52);
+
+      return canvas;
+    }
+
+    function shareCanvasImage(canvas, fileName, title, text) {
       canvas.toBlob(async (blob) => {
         if (!blob) return;
         const file = new File([blob], fileName, { type: "image/png" });
         if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
           try {
-            await navigator.share({
-              files: [file],
-              title: `وصل اشتراك - ${tx.subName}`,
-              text: `وصل اشتراك ${tx.subName} - برج إنترنت الأمين`
-            });
+            await navigator.share({ files: [file], title, text });
             return;
           } catch (err) {
             if (err && err.name === "AbortError") return;
           }
         }
         downloadBlobFile(blob, fileName);
-        showToast("تم حفظ صورة الوصل — يمكنك إرسالها بالواتساب الآن ✓");
+        showToast("تم حفظ الصورة — يمكنك إرسالها بالواتساب الآن ✓");
       }, "image/png");
+    }
+
+    function downloadCanvasImage(canvas, fileName) {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        downloadBlobFile(blob, fileName);
+        showToast("تم حفظ الصورة في جهازك ✓");
+      }, "image/png");
+    }
+
+    function shareReceiptImage(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const canvas = buildReceiptCanvas(tx);
+      const fileName = `${tx.receiptNo || "receipt"}-${(tx.subName || "amin").replace(/\s+/g, "_")}.png`;
+      shareCanvasImage(canvas, fileName, `وصل اشتراك - ${tx.subName}`, `وصل اشتراك ${tx.subName} - برج إنترنت الأمين`);
     }
 
     function downloadReceiptImage(txId) {
@@ -2460,11 +3355,39 @@
       if (!tx) return;
       const canvas = buildReceiptCanvas(tx);
       const fileName = `${tx.receiptNo || "receipt"}-${(tx.subName || "amin").replace(/\s+/g, "_")}.png`;
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        downloadBlobFile(blob, fileName);
-        showToast("تم حفظ صورة الوصل في جهازك ✓");
-      }, "image/png");
+      downloadCanvasImage(canvas, fileName);
+    }
+
+    function shareDebtNoticeImage(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const canvas = buildDebtNoticeCanvas(s);
+      const fileName = `debt-notice-${(s.name || "amin").replace(/\s+/g, "_")}.png`;
+      shareCanvasImage(canvas, fileName, `تنبيه مستحقات - ${s.name}`, `إشعار مستحقات مالية - برج إنترنت الأمين`);
+    }
+
+    function downloadDebtNoticeImage(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const canvas = buildDebtNoticeCanvas(s);
+      const fileName = `debt-notice-${(s.name || "amin").replace(/\s+/g, "_")}.png`;
+      downloadCanvasImage(canvas, fileName);
+    }
+
+    function shareStatementImage(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const canvas = buildSubscriberStatementCanvas(s);
+      const fileName = `statement-${(s.name || "amin").replace(/\s+/g, "_")}.png`;
+      shareCanvasImage(canvas, fileName, `كشف حساب - ${s.name}`, `كشف حساب ${s.name} - برج إنترنت الأمين`);
+    }
+
+    function downloadStatementImage(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const canvas = buildSubscriberStatementCanvas(s);
+      const fileName = `statement-${(s.name || "amin").replace(/\s+/g, "_")}.png`;
+      downloadCanvasImage(canvas, fileName);
     }
 
     function downloadBlobFile(blob, fileName) {
@@ -2508,6 +3431,7 @@
       const canvas = buildReceiptCanvas(tx);
       const imgDataUrl = canvas.toDataURL("image/png");
 
+      document.getElementById("receiptModalTitle").textContent = isUnpaid ? "إشعار اشتراك آجل" : "وصل قبض رسمي";
       document.getElementById("receiptBody").innerHTML = `
         <img src="${imgDataUrl}" alt="صورة الوصل" class="receipt-img-preview" />
         <div style="font-size:11.5px; color:var(--text-muted); text-align:center; margin-bottom:10px;">
@@ -2520,6 +3444,54 @@
         </div>
 
         <button class="btn btn-secondary btn-block btn-sm" onclick="copyText(\`${escapeAttr(whatsappText)}\`, 'نص الوصل')">📋 نسخ الوصل كنص</button>
+      `;
+      openModal("receiptModal");
+    }
+
+    function openDebtNoticeModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const pkg = getPackageById(s.packageId);
+      const dInfo = getSubDebtInfo(s);
+
+      const noticeText = [
+        `⚠️ *إشعار تنبيه بمستحقات مالية — برج إنترنت الأمين*`,
+        `• المشترك: ${s.name}`,
+        `• الباقة: ${pkg.name} (${fmtIQD(pkg.price)})`,
+        dInfo.dueMonths.length ? `• الأشهر غير المدفوعة: ${dInfo.dueMonths.join(" ، ")}` : "",
+        dInfo.extraDebt > 0 ? `• ديون إضافية: ${fmtIQD(dInfo.extraDebt)}` : "",
+        `• *إجمالي المبلغ المطلوب: ${fmtIQD(dInfo.totalDebt)}*`,
+        `نرجو المبادرة بتسديد المستحقات في أقرب وقت لتجنب تراكم الديون أو توقف الخدمة. شكراً لتعاونكم.`
+      ].filter(Boolean).join("\n");
+
+      const canvas = buildDebtNoticeCanvas(s);
+      const imgDataUrl = canvas.toDataURL("image/png");
+
+      document.getElementById("receiptModalTitle").textContent = "⚠️ وصل تنبيه بالدين";
+      document.getElementById("receiptBody").innerHTML = `
+        <img src="${imgDataUrl}" alt="وصل تنبيه بالدين" class="receipt-img-preview" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-danger" onclick="shareDebtNoticeImage('${s.id}')">📤 إرسال التنبيه (واتساب)</button>
+          <button class="btn btn-primary" onclick="downloadDebtNoticeImage('${s.id}')">💾 حفظ الصورة</button>
+        </div>
+        <button class="btn btn-secondary btn-block btn-sm" onclick="copyText(\`${escapeAttr(noticeText)}\`, 'نص التنبيه')">📋 نسخ نص التنبيه</button>
+      `;
+      openModal("receiptModal");
+    }
+
+    function openSubscriberStatementModal(subId) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const canvas = buildSubscriberStatementCanvas(s);
+      const imgDataUrl = canvas.toDataURL("image/png");
+
+      document.getElementById("receiptModalTitle").textContent = `📊 كشف حساب: ${s.name}`;
+      document.getElementById("receiptBody").innerHTML = `
+        <img src="${imgDataUrl}" alt="كشف حساب المشترك" class="receipt-img-preview" />
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-success" onclick="shareStatementImage('${s.id}')">📤 إرسال الكشف (واتساب)</button>
+          <button class="btn btn-primary" onclick="downloadStatementImage('${s.id}')">💾 حفظ الصورة</button>
+        </div>
       `;
       openModal("receiptModal");
     }
@@ -2538,7 +3510,7 @@
         return;
       }
       const dateStr = document.getElementById("topupDateInput").value || getLocalDateStr();
-      const note = document.getElementById("topupNoteInput").value.trim() || "شحن رصيد الشركة";
+      const note = document.getElementById("topupNoteInput").value.trim() || "شحن رأس المال الأصلي للبرج";
 
       appState.companyBalance = Number(appState.companyBalance || 0) + amount;
       appState.transactions.unshift({
@@ -2551,9 +3523,10 @@
         by: getUserName()
       });
 
+      addAuditLog("شحن رأس المال", `إضافة ${fmtIQD(amount)} لرأس المال الأصلي (${note})`);
       closeModal("topupModal");
       saveState();
-      showToast(`تمت إضافة ${fmtIQD(amount)} لرصيد الشركة ✓`);
+      showToast(`تمت إضافة ${fmtIQD(amount)} لرأس المال الأصلي ✓`);
     }
 
     function openExpenseModal() {
@@ -2582,13 +3555,157 @@
         by: getUserName()
       });
 
+      addAuditLog("مصروف إضافي", `تسجيل مصروف ${fmtIQD(amount)} (${note})`);
       closeModal("expenseModal");
       saveState();
       showToast("تم تسجيل المصروف ✓");
     }
 
     // ==========================================
-    // 7. 12-Month Grid Matrix (With Shortage/Debt Calculation)
+    // Standalone Fiber (الضوئي) Extra Calculator
+    // ==========================================
+    function setFiberPeriod(mode) {
+      fiberPeriodMode = mode;
+      ["month", "week", "day"].forEach(m => {
+        const btn = document.getElementById("fiberPeriod_" + m);
+        if (btn) btn.classList.toggle("active", m === mode);
+      });
+      renderFiberCard();
+    }
+
+    function getAutoMonthlyCapitalNeeded() {
+      const custom = Number(appState.fiberCustomMonthlyTarget || 0);
+      if (custom > 0) return custom;
+      return appState.subscribers.reduce((sum, s) => {
+        const pkg = getPackageById(s.packageId);
+        return sum + Number(pkg.cost || 0);
+      }, 0);
+    }
+
+    function renderFiberCard() {
+      const monthlyBase = getAutoMonthlyCapitalNeeded();
+      const totalFiberAdded = (appState.fiberEntries || []).reduce((sum, e) => sum + Number(e.amount || 0), 0);
+
+      let periodLabel = "شهرياً";
+      let requiredForPeriod = monthlyBase;
+      if (fiberPeriodMode === "week") {
+        periodLabel = "أسبوعياً";
+        requiredForPeriod = Math.round(monthlyBase / 4);
+      } else if (fiberPeriodMode === "day") {
+        periodLabel = "يومياً";
+        requiredForPeriod = Math.round(monthlyBase / 30);
+      }
+
+      const netRemainingFromPocket = Math.max(0, requiredForPeriod - totalFiberAdded);
+      const surplusFromFiber = totalFiberAdded > requiredForPeriod ? totalFiberAdded - requiredForPeriod : 0;
+
+      const boxEl = document.getElementById("fiberSummaryBox");
+      if (boxEl) {
+        boxEl.innerHTML = `
+          <div class="summary-box" style="margin:0;">
+            <div class="summary-row">
+              <span>رأس المال المطلوب (${periodLabel}):</span>
+              <strong>${fmtIQD(requiredForPeriod)}</strong>
+            </div>
+            <div class="summary-row">
+              <span>وارد الضوئي المضاف (ينقص من المطلوب):</span>
+              <strong style="color:var(--purple);">- ${fmtIQD(totalFiberAdded)}</strong>
+            </div>
+            <div class="summary-row">
+              <span>المتبقي اللي تحتاجه من جيبك (${periodLabel}):</span>
+              <strong style="color:${netRemainingFromPocket === 0 ? "var(--success)" : "var(--danger)"}; font-size:15px;">
+                ${fmtIQD(netRemainingFromPocket)} ${surplusFromFiber > 0 ? `(فائض +${fmtNum(surplusFromFiber)})` : ""}
+              </strong>
+            </div>
+          </div>
+        `;
+      }
+
+      const listEl = document.getElementById("fiberEntriesList");
+      if (listEl) {
+        const entries = appState.fiberEntries || [];
+        if (!entries.length) {
+          listEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); text-align:center;">لم يتم إضافة وارد من الضوئي بعد.</div>`;
+        } else {
+          listEl.innerHTML = entries.slice(0, 8).map(e => `
+            <div class="tx-item" style="padding:7px 0;">
+              <div>
+                <div style="font-weight:800; font-size:13px; color:var(--purple);">+ ${fmtIQD(e.amount)}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">${e.date}${e.note ? " • " + escapeHtml(e.note) : ""} • ${escapeHtml(e.by || "")}</div>
+              </div>
+              <button class="btn btn-danger btn-xs" onclick="deleteFiberEntry('${e.id}')">حذف</button>
+            </div>
+          `).join("");
+        }
+      }
+    }
+
+    function openFiberIncomeModal() {
+      document.getElementById("fiberAmountInput").value = "";
+      document.getElementById("fiberDateInput").value = getLocalDateStr();
+      document.getElementById("fiberNoteInput").value = "";
+      openModal("fiberIncomeModal");
+    }
+
+    function confirmAddFiberIncome() {
+      const amt = Number(document.getElementById("fiberAmountInput").value || 0);
+      if (amt <= 0) {
+        showToast("يرجى إدخال مبلغ صحيح");
+        return;
+      }
+      const dateStr = document.getElementById("fiberDateInput").value || getLocalDateStr();
+      const note = document.getElementById("fiberNoteInput").value.trim();
+
+      if (!Array.isArray(appState.fiberEntries)) appState.fiberEntries = [];
+      appState.fiberEntries.unshift({
+        id: "fib_" + Date.now(),
+        amount: amt,
+        date: dateStr,
+        note,
+        by: getUserName()
+      });
+
+      addAuditLog("وارد الضوئي", `إضافة وارد ضوئي ${fmtIQD(amt)} لتقليل رأس المال المطلوب`);
+      closeModal("fiberIncomeModal");
+      saveState();
+      showToast(`تمت إضافة ${fmtIQD(amt)} من الضوئي وتقليل رأس المال المطلوب ✓`);
+    }
+
+    function deleteFiberEntry(id) {
+      if (!confirm("حذف هذه الدفعة من سجل الضوئي؟")) return;
+      appState.fiberEntries = (appState.fiberEntries || []).filter(e => e.id !== id);
+      addAuditLog("حذف وارد ضوئي", "حذف دفعة من حاسبة الضوئي الإضافية");
+      saveState();
+      showToast("تم حذف الدفعة");
+    }
+
+    function resetFiberCycle() {
+      if (!appState.fiberEntries || !appState.fiberEntries.length) {
+        showToast("السجل فارغ بالفعل");
+        return;
+      }
+      if (!confirm("هل تريد تصفير دفعات الضوئي لبدء دورة/شهر جديد؟")) return;
+      appState.fiberEntries = [];
+      addAuditLog("تصفير الضوئي", "تصفير سجل وارد الضوئي لبدء دورة جديدة");
+      saveState();
+      showToast("تم تصفير سجل الضوئي ✓");
+    }
+
+    function openFiberTargetModal() {
+      document.getElementById("fiberCustomMonthlyTargetInput").value = appState.fiberCustomMonthlyTarget || "";
+      openModal("fiberTargetModal");
+    }
+
+    function saveFiberTargetSetting() {
+      const val = Math.max(0, Number(document.getElementById("fiberCustomMonthlyTargetInput").value || 0));
+      appState.fiberCustomMonthlyTarget = val;
+      closeModal("fiberTargetModal");
+      saveState();
+      showToast("تم حفظ رأس المال المطلوب للضوئي ✓");
+    }
+
+    // ==========================================
+    // 7. 12-Month Grid Matrix (With Confirmation Modal & Full Sync)
     // ==========================================
     function initGridYears() {
       const currentYear = new Date().getFullYear();
@@ -2601,26 +3718,32 @@
     function renderGrid() {
       const year = document.getElementById("gridYearSelect").value || String(new Date().getFullYear());
       const q = (document.getElementById("gridSearchInput").value || "").trim().toLowerCase();
-      const subs = appState.subscribers.filter(s => !q || (s.name || "").toLowerCase().includes(q));
+
+      // Sort accumulated debtors first in the grid too!
+      const subs = appState.subscribers
+        .filter(s => !q || (s.name || "").toLowerCase().includes(q))
+        .sort((a, b) => {
+          const da = getSubDebtInfo(a);
+          const db = getSubDebtInfo(b);
+          if (da.isAccumulated !== db.isAccumulated) return da.isAccumulated ? -1 : 1;
+          return db.totalDebt - da.totalDebt;
+        });
 
       let dueMonthsCount = 0;
       let totalShortageAmount = 0;
       let debtorsCount = 0;
 
       appState.subscribers.forEach(s => {
-        const pkg = getPackageById(s.packageId);
-        let hasDueInYear = false;
+        const dInfo = getSubDebtInfo(s);
         for (let m = 1; m <= 12; m++) {
           const ym = `${year}-${String(m).padStart(2, "0")}`;
           if (s.months && s.months[ym] === "due") {
             dueMonthsCount++;
-            hasDueInYear = true;
           }
         }
-        const debtVal = getSubDebt(s);
-        if (debtVal > 0 || hasDueInYear) {
+        if (dInfo.totalDebt > 0) {
           debtorsCount++;
-          totalShortageAmount += debtVal > 0 ? debtVal : Number(pkg.price);
+          totalShortageAmount += dInfo.totalDebt;
         }
       });
 
@@ -2646,27 +3769,26 @@
 
       subs.forEach(s => {
         const pkg = getPackageById(s.packageId);
-        const debtVal = getSubDebt(s);
-        let rowDueMonths = 0;
-        for (let m = 1; m <= 12; m++) {
-          const ym = `${year}-${String(m).padStart(2, "0")}`;
-          if (s.months && s.months[ym] === "due") rowDueMonths++;
-        }
-        const displayShortage = debtVal > 0 ? debtVal : (rowDueMonths * Number(pkg.price));
-        const hasShortage = displayShortage > 0;
+        const dInfo = getSubDebtInfo(s);
+        const hasShortage = dInfo.totalDebt > 0;
+        const rowClass = dInfo.isAccumulated ? "matrix-row-accumulated" : hasShortage ? "matrix-row-debt" : "";
 
-        html += `<tr class="${hasShortage ? "matrix-row-debt" : ""}">
+        html += `<tr class="${rowClass}">
           <td class="matrix-sticky-col">
             <div style="font-weight:800;">${escapeHtml(s.name)}</div>
             <div style="font-size:11px; color:var(--text-muted);">${fmtNum(pkg.price)} د.ع</div>
-            ${hasShortage ? `<div style="font-size:11px; font-weight:800; color:var(--danger); margin-top:2px;">● نقص: ${fmtNum(displayShortage)} د.ع</div>` : ""}
+            ${dInfo.isAccumulated
+              ? `<div style="font-size:11px; font-weight:800; color:var(--danger); margin-top:2px;">⚠️ متراكم (${dInfo.dueMonthsCount} أشهر): ${fmtNum(dInfo.totalDebt)}</div>`
+              : hasShortage
+                ? `<div style="font-size:11px; font-weight:800; color:var(--warning); margin-top:2px;">● دين: ${fmtNum(dInfo.totalDebt)} د.ع</div>`
+                : ""}
           </td>`;
         for (let m = 1; m <= 12; m++) {
           const ym = `${year}-${String(m).padStart(2, "0")}`;
           const state = (s.months && s.months[ym]) || "off";
           const cls = state === "paid" ? "cell-paid" : state === "due" ? "cell-due" : "cell-off";
           const sym = state === "paid" ? "✓" : state === "due" ? "●" : "✕";
-          html += `<td><button class="cell-btn ${cls}" onclick="cycleMonthCell('${s.id}', '${ym}')">${sym}</button></td>`;
+          html += `<td><button class="cell-btn ${cls}" onclick="openGridCellModal('${s.id}', '${ym}')">${sym}</button></td>`;
         }
         html += `</tr>`;
       });
@@ -2675,32 +3797,127 @@
       container.innerHTML = html;
     }
 
-    function cycleMonthCell(subId, ym) {
+    function openGridCellModal(subId, ym) {
+      const s = appState.subscribers.find(x => x.id === subId);
+      if (!s) return;
+      const pkg = getPackageById(s.packageId);
+      const curState = (s.months && s.months[ym]) || "off";
+      const curMonthDebt = (s.monthDebts && s.monthDebts[ym]) || pkg.price;
+
+      document.getElementById("gridModalSubId").value = subId;
+      document.getElementById("gridModalYm").value = ym;
+      document.getElementById("gridModalTitle").textContent = `تأكيد حالة شهر ${ym}`;
+
+      const stateText = curState === "paid" ? "مدفوع (✓)" : curState === "due" ? "مفعّل ودين (●)" : "غير مفعّل (✕)";
+      document.getElementById("gridModalInfoBox").innerHTML = `
+        <div class="summary-row"><span>المشترك:</span><strong>${escapeHtml(s.name)}</strong></div>
+        <div class="summary-row"><span>الباقة:</span><span>${pkg.name} (البيع: ${fmtNum(pkg.price)} | الكلفة: ${fmtNum(pkg.cost)})</span></div>
+        <div class="summary-row"><span>الحالة الحالية للشهر (${ym}):</span><strong>${stateText}</strong></div>
+      `;
+
+      document.getElementById("gridPayMethodSelect").value = "paid_cash";
+      document.getElementById("gridPayDateInput").value = getLocalDateStr();
+      document.getElementById("gridDueAmountInput").value = curMonthDebt;
+      document.getElementById("gridDeductCompanyLabel").textContent = `خصم كلفة الباقة (${fmtNum(pkg.cost)} د.ع) من رأس المال الأصلي للبرج`;
+      // Default: check deduct company only if activating an "off" month
+      document.getElementById("gridDeductCompanyCheck").checked = (curState === "off");
+      document.getElementById("gridRecordLedgerCheck").checked = (curState === "off");
+
+      // Pre-select next logical choice for convenience while still requiring confirmation button
+      const suggested = curState === "off" ? "paid" : curState === "paid" ? "due" : "off";
+      selectGridChoice(suggested);
+      openModal("gridCellModal");
+    }
+
+    function selectGridChoice(choice) {
+      document.getElementById("gridModalSelectedState").value = choice;
+      ["paid", "due", "off"].forEach(c => {
+        const el = document.getElementById("gridChoice_" + c);
+        el.className = "grid-choice-btn" + (c === choice ? ` selected-${c}` : "");
+      });
+
+      document.getElementById("gridPaidOptions").style.display = choice === "paid" ? "block" : "none";
+      document.getElementById("gridDueOptions").style.display = choice === "due" ? "block" : "none";
+      document.getElementById("gridAccountingOptions").style.display = (choice === "paid" || choice === "due") ? "block" : "none";
+    }
+
+    function confirmGridCellChange() {
+      const subId = document.getElementById("gridModalSubId").value;
+      const ym = document.getElementById("gridModalYm").value;
+      const newChoice = document.getElementById("gridModalSelectedState").value;
+
       const idx = appState.subscribers.findIndex(x => x.id === subId);
       if (idx === -1) return;
+
       const s = appState.subscribers[idx];
       const pkg = getPackageById(s.packageId);
       if (!s.months) s.months = {};
       if (!s.monthDebts) s.monthDebts = {};
 
-      const cur = s.months[ym] || "off";
-      const next = cur === "off" ? "paid" : cur === "paid" ? "due" : "off";
+      const prevChoice = s.months[ym] || "off";
+      const deductCompany = document.getElementById("gridDeductCompanyCheck").checked;
+      const recordLedger = document.getElementById("gridRecordLedgerCheck").checked;
+      const costVal = deductCompany ? Number(pkg.cost || 0) : 0;
 
-      if (next === "paid") {
+      if (deductCompany && (newChoice === "paid" || newChoice === "due")) {
+        appState.companyBalance = Number(appState.companyBalance || 0) - costVal;
+      }
+
+      let createdTxId = null;
+
+      if (newChoice === "paid") {
+        const payMethod = document.getElementById("gridPayMethodSelect").value;
+        const payDate = document.getElementById("gridPayDateInput").value || getLocalDateStr();
+        const prevMonthDebt = Number(s.monthDebts[ym] || 0);
+
         s.months[ym] = "paid";
-      } else if (next === "due") {
-        s.months[ym] = "due";
-        const addedDebt = Number(pkg.price);
-        s.monthDebts[ym] = addedDebt;
-        s.debtAmount = getSubDebt(s) + addedDebt;
-        s.paymentStatus = "unpaid";
+        delete s.monthDebts[ym];
+        s.lastPaymentDate = payDate;
 
-        // Add automatic unpaid activation transaction if not already recorded for this grid month
-        const existsTx = appState.transactions.some(t => t.subId === s.id && t.gridYm === ym);
-        if (!existsTx) {
-          const dateStr = `${ym}-01`;
+        // Remove any unpaid grid transaction for this exact month
+        appState.transactions = appState.transactions.filter(t => !(t.subId === s.id && t.gridYm === ym && t.payMethod === "unpaid"));
+
+        if (recordLedger) {
+          createdTxId = "tx_" + Date.now();
+          const actDate = `${ym}-01`;
           appState.transactions.unshift({
-            id: "tx_" + Date.now(),
+            id: createdTxId,
+            receiptNo: nextReceiptNumber(),
+            type: prevMonthDebt > 0 ? "debt_paid" : "activation",
+            gridYm: ym,
+            subId: s.id,
+            subName: s.name,
+            pkgName: `${pkg.name} (جدول ${ym})`,
+            revenue: Number(pkg.price),
+            expectedRevenue: Number(pkg.price),
+            cost: costVal,
+            profit: prevMonthDebt > 0 ? 0 : (Number(pkg.price) - costVal),
+            payMethod,
+            actDate,
+            actMonth: ym,
+            payDate,
+            payMonth: payDate.slice(0, 7),
+            expiryDate: s.expiryDate || "",
+            date: payDate,
+            month: payDate.slice(0, 7),
+            by: getUserName()
+          });
+        }
+
+        addAuditLog("تعديل جدول 12 شهر", `تأكيد شهر (${ym}) للمشترك (${s.name}) كـ مدفوع ✓`);
+      } else if (newChoice === "due") {
+        const dueAmt = Math.max(1000, Number(document.getElementById("gridDueAmountInput").value || pkg.price));
+        s.months[ym] = "due";
+        s.monthDebts[ym] = dueAmt;
+
+        // Avoid duplicate transaction for the same month
+        appState.transactions = appState.transactions.filter(t => !(t.subId === s.id && t.gridYm === ym));
+
+        if (recordLedger) {
+          createdTxId = "tx_" + Date.now();
+          const actDate = `${ym}-01`;
+          appState.transactions.unshift({
+            id: createdTxId,
             receiptNo: nextReceiptNumber(),
             type: "activation",
             gridYm: ym,
@@ -2708,49 +3925,58 @@
             subName: s.name,
             pkgName: `${pkg.name} (جدول ${ym})`,
             revenue: 0,
-            expectedRevenue: addedDebt,
-            cost: Number(pkg.cost),
-            profit: addedDebt - Number(pkg.cost),
+            expectedRevenue: dueAmt,
+            totalDebtAfter: 0, // updated right after reconcile
+            cost: costVal,
+            profit: dueAmt - costVal,
             payMethod: "unpaid",
-            actDate: dateStr,
+            actDate,
             actMonth: ym,
             payDate: "",
             payMonth: "",
             expiryDate: s.expiryDate || "",
-            date: dateStr,
+            date: actDate,
             month: ym,
             by: getUserName()
           });
         }
+
+        addAuditLog("تعديل جدول 12 شهر", `تأكيد شهر (${ym}) للمشترك (${s.name}) كـ مفعّل ودين (${fmtIQD(dueAmt)}) ●`);
       } else {
-        // Switching from "due" -> "off": remove this month's shortage
-        const prevMonthDebt = Number(s.monthDebts[ym] || pkg.price);
+        // newChoice === "off"
         delete s.months[ym];
         delete s.monthDebts[ym];
-        const remainingDebt = Math.max(0, getSubDebt(s) - prevMonthDebt);
-        s.debtAmount = remainingDebt;
-        if (remainingDebt === 0) {
-          s.paymentStatus = "paid_cash";
-        }
         appState.transactions = appState.transactions.filter(t => !(t.subId === s.id && t.gridYm === ym));
+        addAuditLog("إلغاء شهر من الجدول", `إلغاء تفعيل شهر (${ym}) للمشترك (${s.name}) (كان: ${prevChoice})`);
       }
 
+      reconcileSubscriberDebt(s, appState.packages);
+      if (createdTxId) {
+        const txObj = appState.transactions.find(t => t.id === createdTxId);
+        if (txObj && txObj.payMethod === "unpaid") {
+          txObj.totalDebtAfter = getSubDebt(s);
+        }
+      }
+
+      closeModal("gridCellModal");
       saveState();
-      const label = next === "paid"
-        ? "مدفوع ✓"
-        : next === "due"
-          ? `مفعّل ومديون ● (نقص ${fmtIQD(s.debtAmount)})`
-          : "غير مفعّل ✕";
-      showToast(`${s.name} (${ym}): ${label}`);
+
+      const dTotal = getSubDebt(s);
+      const toastMsg = newChoice === "paid"
+        ? `تم تأكيد شهر ${ym} كـ مدفوع ✓`
+        : newChoice === "due"
+          ? `تم تسجيل دين شهر ${ym} — إجمالي دين ${s.name}: ${fmtIQD(dTotal)}`
+          : `تم إلغاء شهر ${ym} لـ ${s.name}`;
+      showToast(toastMsg);
     }
 
     // ==========================================
-    // 8. Finance & Accounting Reports (Auto Profit on Debts)
+    // 8. Finance & Accounting Reports (Pure Tower Reports)
     // ==========================================
     function calcPeriodFinancials(filterFn) {
       let cashIn = 0;
       let cardIn = 0;
-      let totalBilledOrPaidRev = 0; // Cash + Debt sales (for automatic profit calculation)
+      let totalBilledOrPaidRev = 0;
       let debtSalesRev = 0;
       let totalCost = 0;
       let totalExpenses = 0;
@@ -2814,12 +4040,24 @@
     }
 
     function renderFinance() {
+      const lowHtml = renderLowBalanceAlertHtml();
+      document.getElementById("finLowBalanceAlert").innerHTML = lowHtml;
+      document.getElementById("finLowBalanceAlert").style.display = lowHtml ? "block" : "none";
+
       document.getElementById("companyBalanceDisplay").textContent = fmtIQD(appState.companyBalance);
 
       const curMonth = getLocalDateStr().slice(0, 7);
       const fin = calcPeriodFinancials(d => d && d.slice(0, 7) === curMonth);
 
-      const unpaidSubs = appState.subscribers.filter(s => getSubDebt(s) > 0);
+      const unpaidSubs = appState.subscribers
+        .filter(s => getSubDebt(s) > 0)
+        .sort((a, b) => {
+          const da = getSubDebtInfo(a);
+          const db = getSubDebtInfo(b);
+          if (da.isAccumulated !== db.isAccumulated) return da.isAccumulated ? -1 : 1;
+          if (db.dueMonthsCount !== da.dueMonthsCount) return db.dueMonthsCount - da.dueMonthsCount;
+          return db.totalDebt - da.totalDebt;
+        });
       const unpaidTotal = unpaidSubs.reduce((acc, s) => acc + getSubDebt(s), 0);
 
       document.getElementById("financeStatsGrid").innerHTML = `
@@ -2829,9 +4067,9 @@
           <div class="stat-sub">كاش: ${fmtNum(fin.cashIn)} | ماستر: ${fmtNum(fin.cardIn)}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">صافي الأرباح (تلقائي شامل الديون)</div>
+          <div class="stat-label">صافي أرباح البرج (تلقائي شامل الديون)</div>
           <div class="stat-value" style="color:var(--success);">${fmtIQD(fin.autoTotalProfit)}</div>
-          <div class="stat-sub">كلفة الشركة: ${fmtNum(fin.totalCost)} | مبيعات آجلة: ${fmtNum(fin.debtSalesRev)}</div>
+          <div class="stat-sub">كلفة: ${fmtNum(fin.totalCost)} | مبيعات آجلة: ${fmtNum(fin.debtSalesRev)}</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">ديون ونواقص غير محصّلة (●)</div>
@@ -2845,24 +4083,29 @@
         </div>
       `;
 
+      renderFiberCard();
+
       const unpaidCard = document.getElementById("unpaidCard");
       if (unpaidSubs.length) {
         unpaidCard.style.display = "block";
         document.getElementById("unpaidCountBadge").textContent = unpaidSubs.length;
         document.getElementById("unpaidList").innerHTML = unpaidSubs.map(s => {
           const pkg = getPackageById(s.packageId);
-          const debtVal = getSubDebt(s);
-          const extraDiff = debtVal > pkg.price ? debtVal - pkg.price : 0;
+          const dInfo = getSubDebtInfo(s);
           return `
-            <div class="tx-item">
-              <div>
-                <div style="font-weight:800;">${escapeHtml(s.name)}</div>
-                <div style="font-size:12px; color:var(--text-muted);">
-                  ${pkg.name} — الدين: <strong style="color:var(--warning);">${fmtIQD(debtVal)}</strong>
-                  ${extraDiff > 0 ? `<span style="color:var(--danger);">(+${fmtNum(extraDiff)} فوق الاشتراك)</span>` : ""}
+            <div class="tx-item" style="flex-wrap:wrap;">
+              <div style="flex:1; min-width:170px;">
+                <div style="font-weight:800;">
+                  ${escapeHtml(s.name)}
+                  ${dInfo.isAccumulated ? `<span class="badge badge-expired" style="font-size:10.5px; padding:2px 7px;">متراكم ${dInfo.dueMonthsCount} أشهر</span>` : ""}
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                  ${pkg.name} — الدين: <strong style="color:var(--danger);">${fmtIQD(dInfo.totalDebt)}</strong>
+                  ${dInfo.dueMonths.length ? `<div>أشهر: <strong>${dInfo.dueMonths.join(" ، ")}</strong></div>` : ""}
                 </div>
               </div>
-              <div style="display:flex; gap:5px;">
+              <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                <button class="btn btn-danger btn-sm" onclick="openDebtNoticeModal('${s.id}')" title="إصدار وصل تنبيه بالدين">⚠️ تنبيه</button>
                 <button class="btn btn-warning btn-sm" onclick="openAddDebtModal('${s.id}')" title="إضافة دين إضافي">+ دين</button>
                 <button class="btn btn-success btn-sm" onclick="openSettleModal('${s.id}')">💵 تسديد</button>
               </div>
@@ -2950,6 +4193,41 @@
           </div>
         `;
       }).join("");
+    }
+
+    // Addition #6: Copy Field Collection List for WhatsApp
+    function copyCollectionList() {
+      const unpaidSubs = appState.subscribers
+        .filter(s => getSubDebt(s) > 0)
+        .sort((a, b) => {
+          const da = getSubDebtInfo(a);
+          const db = getSubDebtInfo(b);
+          if (da.isAccumulated !== db.isAccumulated) return da.isAccumulated ? -1 : 1;
+          return db.totalDebt - da.totalDebt;
+        });
+      if (!unpaidSubs.length) {
+        showToast("لا توجد ديون مسجلة حالياً ✓");
+        return;
+      }
+      let grandTotal = 0;
+      const lines = unpaidSubs.map((s, idx) => {
+        const dInfo = getSubDebtInfo(s);
+        grandTotal += dInfo.totalDebt;
+        const tag = dInfo.isAccumulated ? `⚠️ متراكم (${dInfo.dueMonthsCount} أشهر)` : "شهر واحد";
+        const monthsStr = dInfo.dueMonths.length ? ` [${dInfo.dueMonths.join("، ")}]` : "";
+        const phoneStr = s.phone ? ` | ${s.phone}` : "";
+        return `${idx + 1}. *${s.name}* — ${fmtIQD(dInfo.totalDebt)} (${tag}${monthsStr})${phoneStr}`;
+      });
+      const text = [
+        `📋 *قائمة التحصيل وجباية الديون — برج إنترنت الأمين*`,
+        `التاريخ: ${getLocalDateStr()}`,
+        `عدد المطلوبين: ${unpaidSubs.length} مشترك`,
+        `--------------------`,
+        ...lines,
+        `--------------------`,
+        `💰 *المجموع الكلي للديون: ${fmtIQD(grandTotal)}*`
+      ].join("\n");
+      copyText(text, "قائمة التحصيل الميداني");
     }
 
     function toggleReportMode() {
@@ -3050,12 +4328,12 @@
           <div class="summary-row"><span>مبيعات وديون آجلة في الفترة:</span><strong style="color:var(--warning);">${fmtIQD(fin.debtSalesRev)}</strong></div>
           <div class="summary-row"><span>كلفة الشركة للتفعيلات:</span><span style="color:var(--danger);">- ${fmtIQD(fin.totalCost)}</span></div>
           <div class="summary-row"><span>المصاريف الإضافية:</span><span style="color:var(--danger);">- ${fmtIQD(fin.totalExpenses)}</span></div>
-          <div class="summary-row"><span>صافي الربح الكلي (شامل الديون تلقائياً):</span><strong style="color:var(--success);">${fmtIQD(fin.autoTotalProfit)}</strong></div>
+          <div class="summary-row"><span>صافي ربح البرج (شامل الديون تلقائياً):</span><strong style="color:var(--success);">${fmtIQD(fin.autoTotalProfit)}</strong></div>
         </div>
 
         <div class="summary-box" style="margin-top:8px;">
           <div class="summary-row"><span>إجمالي الديون المتبقية بذمة المشتركين حالياً:</span><strong style="color:var(--warning);">${fmtIQD(totalDebts)} (${unpaidSubs.length})</strong></div>
-          <div class="summary-row"><span>رصيد الشركة الحالي المتبقي:</span><strong>${fmtIQD(appState.companyBalance)}</strong></div>
+          <div class="summary-row"><span>رأس المال الأصلي للبرج (المتبقي):</span><strong>${fmtIQD(appState.companyBalance)}</strong></div>
         </div>
 
         <div style="font-weight:800; font-size:13.5px; margin:12px 0 6px;">توزيع التفعيلات حسب الباقة:</div>
@@ -3110,18 +4388,20 @@
         `• مبيعات وديون آجلة: ${fmtIQD(fin.debtSalesRev)}`,
         `• كلفة الشركة: ${fmtIQD(fin.totalCost)}`,
         `• المصاريف الإضافية: ${fmtIQD(fin.totalExpenses)}`,
-        `• صافي الربح (شامل الديون تلقائياً): ${fmtIQD(fin.autoTotalProfit)}`,
-        `• رصيد الشركة الحالي: ${fmtIQD(appState.companyBalance)}`
+        `• صافي ربح البرج (شامل الديون تلقائياً): ${fmtIQD(fin.autoTotalProfit)}`,
+        `• رأس المال الأصلي المتبقي: ${fmtIQD(appState.companyBalance)}`
       ].join("\n");
       copyText(text, "ملخص التقرير");
     }
 
     // ==========================================
-    // 9. Settings & Backup
+    // 9. Settings, Audit Log & Backup
     // ==========================================
     function renderSettings() {
       updateUserLabels();
       document.getElementById("suffixInput").value = appState.pppoeSuffix || "@fkz81";
+      document.getElementById("lowBalanceThresholdInput").value = appState.lowBalanceThreshold || 60000;
+
       document.getElementById("packagesSettingsList").innerHTML = appState.packages.map((p, idx) => `
         <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr auto; gap:6px; align-items:end; margin-bottom:8px;">
           <div>
@@ -3139,6 +4419,23 @@
           ${appState.packages.length > 1 ? `<button class="btn btn-danger btn-xs" style="height:35px;" onclick="removePackageRow(${idx})">✕</button>` : ""}
         </div>
       `).join("");
+
+      const logs = appState.auditLogs || [];
+      document.getElementById("auditCountBadge").textContent = logs.length;
+      const auditEl = document.getElementById("auditLogsList");
+      if (!logs.length) {
+        auditEl.innerHTML = `<div style="font-size:12px; color:var(--text-muted); padding:10px 0;">لا توجد تعديلات مسجلة بعد.</div>`;
+      } else {
+        auditEl.innerHTML = logs.slice(0, 40).map(l => `
+          <div class="audit-item">
+            <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:2px;">
+              <strong style="color:var(--primary-text);">${escapeHtml(l.action)}</strong>
+              <span style="font-size:11px; color:var(--text-muted);" dir="ltr">${escapeHtml(l.time)} • ${escapeHtml(l.by)}</span>
+            </div>
+            <div style="color:var(--text);">${escapeHtml(l.details)}</div>
+          </div>
+        `).join("");
+      }
     }
 
     function addPackageRow() {
@@ -3166,8 +4463,16 @@
         p.cost = co;
         p.name = nm || `باقة ${fmtNum(pr)}`;
       });
+      addAuditLog("تعديل الباقات", "تحديث أسعار وكلف الباقات من الإعدادات");
       saveState();
       showToast("تم حفظ إعدادات الباقات ✓");
+    }
+
+    function saveLowBalanceSetting() {
+      const val = Math.max(0, Number(document.getElementById("lowBalanceThresholdInput").value || 0));
+      appState.lowBalanceThreshold = val;
+      saveState();
+      showToast("تم حفظ حد تنبيه الرصيد ✓");
     }
 
     function saveSuffixSetting() {
@@ -3200,6 +4505,7 @@
           const imported = JSON.parse(e.target.result);
           if (!Array.isArray(imported.subscribers)) throw new Error("Invalid file");
           appState = normalizeState({ ...appState, ...imported });
+          addAuditLog("استعادة نسخة", "استعادة بيانات من ملف نسخة احتياطية JSON");
           saveState();
           showToast("تمت استعادة النسخة الاحتياطية ومزامنتها ✓");
         } catch (err) {
@@ -3217,12 +4523,22 @@
       const curMonth = todayStr.slice(0, 7);
       const subs = appState.subscribers;
 
+      const lowHtml = renderLowBalanceAlertHtml();
+      document.getElementById("dashLowBalanceAlert").innerHTML = lowHtml;
+      document.getElementById("dashLowBalanceAlert").style.display = lowHtml ? "block" : "none";
+
       document.getElementById("dashCompanyBalance").textContent = fmtIQD(appState.companyBalance);
 
       let activeCnt = 0, expiringCnt = 0, expiredCnt = 0;
       const expiringList = [];
+      const accumulatedList = [];
+
       subs.forEach(s => {
         const st = getSubStatusInfo(s);
+        const dInfo = getSubDebtInfo(s);
+        if (dInfo.isAccumulated) {
+          accumulatedList.push({ sub: s, dInfo });
+        }
         if (st.code === "expiring") {
           expiringCnt++;
           expiringList.push({ sub: s, info: st });
@@ -3232,6 +4548,8 @@
           expiredCnt++;
         }
       });
+
+      accumulatedList.sort((a, b) => b.dInfo.dueMonthsCount - a.dInfo.dueMonthsCount || b.dInfo.totalDebt - a.dInfo.totalDebt);
 
       const monthFin = calcPeriodFinancials(d => d && d.slice(0, 7) === curMonth);
       const todayFin = calcPeriodFinancials(d => d === todayStr);
@@ -3254,16 +4572,39 @@
           <div class="stat-sub">كاش: ${fmtNum(monthFin.cashIn)} | ماستر: ${fmtNum(monthFin.cardIn)}</div>
         </div>
         <div class="stat-box" onclick="switchTab('reports')" style="cursor:pointer;">
-          <div class="stat-label">صافي الربح (تلقائي شامل الديون)</div>
+          <div class="stat-label">صافي ربح البرج (شامل الديون)</div>
           <div class="stat-value" style="color:var(--success);">${fmtIQD(monthFin.autoTotalProfit)}</div>
           <div class="stat-sub">كلفة: ${fmtNum(monthFin.totalCost)} | مصاريف: ${fmtNum(monthFin.totalExpenses)}</div>
         </div>
         <div class="stat-box" onclick="switchTab('finance')" style="cursor:pointer;">
           <div class="stat-label">الديون والنواقص (●)</div>
           <div class="stat-value" style="color:var(--warning);">${fmtIQD(totalDebts)}</div>
-          <div class="stat-sub">${unpaidSubs.length} مشترك بذمته دين</div>
+          <div class="stat-sub">${unpaidSubs.length} مشترك (${accumulatedList.length} متراكم)</div>
         </div>
       `;
+
+      // Accumulated multi-month debtors priority card on Dashboard
+      const accCard = document.getElementById("dashAccumulatedCard");
+      if (accumulatedList.length) {
+        accCard.style.display = "block";
+        document.getElementById("dashAccumulatedBadge").textContent = accumulatedList.length;
+        document.getElementById("dashAccumulatedList").innerHTML = accumulatedList.slice(0, 5).map(item => `
+          <div class="tx-item">
+            <div>
+              <div style="font-weight:800; color:var(--danger);">${escapeHtml(item.sub.name)}</div>
+              <div style="font-size:12px; color:var(--text-muted);">
+                متراكم <strong>${item.dInfo.dueMonthsCount} أشهر</strong> (${item.dInfo.dueMonths.join("، ")}) • الإجمالي: <strong style="color:var(--danger);">${fmtIQD(item.dInfo.totalDebt)}</strong>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-danger btn-xs" onclick="openDebtNoticeModal('${item.sub.id}')">⚠️ تنبيه</button>
+              <button class="btn btn-success btn-xs" onclick="openSettleModal('${item.sub.id}')">💵 تسديد</button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        accCard.style.display = "none";
+      }
 
       const totalS = Math.max(1, subs.length);
       const pAct = Math.round((activeCnt / totalS) * 100);
@@ -3291,7 +4632,7 @@
 
       document.getElementById("dashFinanceChart").innerHTML = `
         <div class="dash-prog-row">
-          <div class="dash-prog-head"><span>إجمالي المبيعات (نقد + ديون)</span><span style="color:var(--primary-text);">${fmtIQD(monthFin.totalBilledOrPaidRev)}</span></div>
+          <div class="dash-prog-head"><span>إجمالي مبيعات البرج (نقد + ديون)</span><span style="color:var(--primary-text);">${fmtIQD(monthFin.totalBilledOrPaidRev)}</span></div>
           <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${revPct}%; background:var(--primary);"></div></div>
         </div>
         <div class="dash-prog-row">
@@ -3303,7 +4644,7 @@
           <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${expPct}%; background:var(--warning);"></div></div>
         </div>
         <div class="dash-prog-row" style="margin-bottom:0;">
-          <div class="dash-prog-head"><span>صافي الربح المحسوب تلقائياً</span><span style="color:var(--success);">${fmtIQD(monthFin.autoTotalProfit)}</span></div>
+          <div class="dash-prog-head"><span>صافي ربح البرج المحسوب تلقائياً</span><span style="color:var(--success);">${fmtIQD(monthFin.autoTotalProfit)}</span></div>
           <div class="dash-prog-bg"><div class="dash-prog-fill" style="width:${profPct}%; background:var(--success);"></div></div>
         </div>
       `;

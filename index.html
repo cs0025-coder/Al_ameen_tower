@@ -460,8 +460,8 @@
       background: var(--surface);
       border-top: 1px solid var(--border);
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      padding: 6px 2px 8px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 8px;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
     .nav-item {
@@ -473,75 +473,17 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 1px;
-      border-radius: 10px;
+      padding: 5px 2px;
+      border-radius: 12px;
       cursor: pointer;
-      white-space: nowrap;
     }
     .nav-item.active {
       color: var(--primary-text);
       background: var(--primary-light);
     }
-    .nav-icon { font-size: 17px; line-height: 1; }
-
-    /* === إضافات الداشبورد والوصولات المصورة (CSS) === */
-    .dash-bar-track {
-      height: 10px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      border: 1px solid var(--border);
-      margin: 8px 0;
-    }
-    .dash-bar-seg { height: 100%; transition: width 0.3s; }
-    .dash-prog-row { margin-bottom: 10px; }
-    .dash-prog-head {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
-    .dash-prog-bg {
-      height: 8px;
-      background: var(--surface-2);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-    .dash-prog-fill {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.3s;
-    }
-    .receipt-date-divider {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary-text);
-      background: var(--primary-light);
-      padding: 5px 12px;
-      border-radius: 999px;
-      display: inline-block;
-      margin: 8px 0;
-    }
-    .receipt-card-item {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 9px;
-      box-shadow: var(--shadow);
-    }
-    .receipt-img-preview {
-      width: 100%;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      display: block;
-      margin-bottom: 10px;
-      box-shadow: var(--shadow);
-    }
+    .nav-icon { font-size: 18px; line-height: 1; }
 
     /* Modals */
     .modal-backdrop {
@@ -721,38 +663,67 @@
 
   <main class="container">
 
-    <!-- === إضافات الداشبورد والوصولات المصورة: TAB 0 (DASHBOARD) === -->
-    <section id="view-dashboard" class="view active">
-      <div class="balance-card" style="margin-bottom:12px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <div>
-            <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
-            <div class="balance-amount" id="dashCompanyBalance" style="margin-bottom:4px;">0 د.ع</div>
+    <!-- TAB 1: SUBSCRIBERS -->
+    <section id="view-subscribers" class="view active">
+      <div class="search-row">
+        <input type="search" id="searchInput" class="input" placeholder="ابحث بالاسم، يوزر PPPoE، أو الهاتف..." oninput="renderSubscribers()" />
+        <button class="btn btn-primary" onclick="openSubModal()" style="white-space:nowrap;">+ مشترك</button>
+      </div>
+
+      <div class="chips" id="filterChips"></div>
+      <div id="subscribersList"></div>
+    </section>
+
+    <!-- TAB 2: 12-MONTH GRID -->
+    <section id="view-grid" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">جدول الاشتراكات (12 شهر)</h2>
+          <select id="gridYearSelect" class="select" style="width:auto;" onchange="renderGrid()"></select>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <input type="search" id="gridSearchInput" class="input" style="flex:1; min-width:180px;" placeholder="بحث سريع في الجدول..." oninput="renderGrid()" />
+          <div style="display:flex; gap:6px; font-size:12px; font-weight:700;">
+            <span class="badge badge-active">✓ مدفوع</span>
+            <span class="badge badge-warn">● دين</span>
+            <span class="badge" style="background:var(--surface-2); border:1px solid var(--border);">✕ غير مفعّل</span>
           </div>
-          <button class="btn-glass" onclick="openSubModal()">+ مشترك جديد</button>
         </div>
-        <div style="font-size:12px; opacity:0.9;" id="dashTodaySummary">ملخص اليوم</div>
+        <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">اضغط على أي مربع شهر للتبديل السريع بين الحالات (✕ ← ✓ ← ●).</p>
+        <div class="matrix-wrap" id="matrixContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FINANCE -->
+    <section id="view-finance" class="view">
+      <div class="balance-card">
+        <div class="balance-label">رصيد الشركة المتوفر للتفعيل</div>
+        <div class="balance-amount" id="companyBalanceDisplay">0 د.ع</div>
+        <div class="balance-actions">
+          <button class="btn-glass" onclick="openTopupModal(100000)">+ 100,000 د.ع</button>
+          <button class="btn-glass" onclick="openTopupModal(200000)">+ 200,000 د.ع</button>
+          <button class="btn-glass" onclick="openTopupModal(0)">+ مبلغ مخصص</button>
+          <button class="btn-glass" onclick="openExpenseModal()">- مصروف إضافي</button>
+        </div>
       </div>
 
-      <div class="stats-grid" id="dashKpiGrid"></div>
+      <div class="stats-grid" id="financeStatsGrid"></div>
+
+      <div class="card" id="unpaidCard" style="display:none;">
+        <div class="card-header">
+          <h3 class="card-title">ديون واشتراكات بانتظار التسديد (●)</h3>
+          <span class="badge badge-warn" id="unpaidCountBadge">0</span>
+        </div>
+        <div id="unpaidList"></div>
+      </div>
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">حالة المشتركين في البرج</h3>
-          <button class="btn btn-secondary btn-xs" onclick="switchTab('subscribers')">عرض الكل ←</button>
+          <h3 class="card-title">سجل الحركات المالية والوصولات</h3>
+          <span style="font-size:12px; color:var(--text-muted);">آخر 50 حركة</span>
         </div>
-        <div id="dashSubStatusChart"></div>
+        <div id="transactionsList"></div>
       </div>
+    </section>
 
-      <div class="card">
-        <div class="card-header">
-          <h3 class="card-title">المؤشر المالي للشهر الحالي</h3>
-          <button class="btn btn-secondary btn-xs" onclick="switchTab('reports')">التقارير ←</button>
-        </div>
-        <div id="dashFinanceChart"></div>
-      </div>
-
-      <div class="card" id="dashExpiringCard" style="display:none;">
-        <div class="card-header">
-          <h3 class="card-title">تنبيهات الانتهاء (اليوم وباجر)</h3>
-          <span class="bad
+ 
